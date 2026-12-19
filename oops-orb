@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Oops! Orb!</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --arena: #0f172a;
+      --border: #334155;
+      --blue: #38bdf8;
+      --red: #fb7185;
+      --green: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at top, #172554 0%, #0b1120 55%, #060913 100%);
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    .title-font {
+      font-family: 'Fredoka', 'Inter', sans-serif;
+    }
+
+    .glass-panel {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .setup-center-panel {
+      background: rgba(15, 23, 42, 0.7);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .arcade-btn {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+    .arcade-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+    .arcade-btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Custom Scrollbar for AI level lists */
+    .nice-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .nice-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 999px;
+    }
+    .nice-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.6);
+      border-radius: 999px;
+    }
+
+    input[type="range"] {
+      accent-color: #38bdf8;
+    }
+  </style>
+</head>
+<body class="relative w-full h-full">
+
+  <!-- Full-viewport Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Always-visible Top-Right Settings Button -->
+  <div class="fixed top-3 right-3 z-50 flex items-center gap-2">
+    <button id="btnInGameMenu" onclick="returnToHome()" class="hidden arcade-btn glass-panel px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200 hover:text-white flex items-center gap-1.5 cursor-pointer">
+      <span>🏠</span>
+      <span data-i18n="menu">Menu</span>
+    </button>
+    <button id="btnOpenSettings" onclick="openSettings()" class="arcade-btn glass-panel px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-100 flex items-center gap-1.5 cursor-pointer">
+      <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+      <span data-i18n="setting">Setting</span>
+    </button>
+  </div>
+
+  <!-- Minimal In-Game HUD -->
+  <div id="hud" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-30 pointer-events-none flex flex-col items-center gap-1.5">
+    <div class="glass-panel px-4 py-1.5 rounded-2xl flex items-center gap-4 text-xs sm:text-sm font-bold shadow-lg">
+      <div class="flex items-center gap-1.5 text-sky-400">
+        <span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span>
+        <span data-i18n="blue">Blue</span>: <span id="hudBlueAlive">1</span>
+      </div>
+      <div class="h-4 w-px bg-slate-600/70"></div>
+      <div class="flex items-center gap-2 text-amber-300 font-extrabold">
+        <span id="hudSpeed">1.00x</span>
+        <span class="text-slate-400 font-semibold">|</span>
+        <span class="text-slate-200"><span data-i18n="hits">Hits</span>: <span id="hudHits">0</span></span>
+      </div>
+      <div class="h-4 w-px bg-slate-600/70"></div>
+      <div class="flex items-center gap-1.5 text-rose-400">
+        <span data-i18n="red">Red</span>: <span id="hudRedAlive">1</span>
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span>
+      </div>
+    </div>
+    <div id="hudSkillStatus" class="hidden glass-panel px-3 py-1 rounded-xl text-[11px] font-semibold text-slate-200 flex items-center gap-3"></div>
+  </div>
+
+  <!-- Bottom In-Game Skill Bar -->
+  <div id="bottomHud" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-30 pointer-events-none flex items-center gap-3">
+    <div id="p1SkillBadge" class="glass-panel px-3.5 py-2 rounded-xl flex items-center gap-2.5 border border-sky-400/30">
+      <span class="text-xs font-extrabold text-sky-400" data-i18n="p1Label">1P</span>
+      <span class="text-xs text-slate-200 font-bold" id="p1SkillName">Dash</span>
+      <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[11px] text-amber-300 font-mono" id="p1SkillCd">Q · RDY</span>
+      <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[11px] text-sky-300 font-mono" id="p1AtkCd">E · RDY</span>
+    </div>
+    <div id="p2SkillBadge" class="hidden glass-panel px-3.5 py-2 rounded-xl flex items-center gap-2.5 border border-rose-400/30">
+      <span class="text-xs font-extrabold text-rose-400" data-i18n="p2Label">2P</span>
+      <span class="text-xs text-slate-200 font-bold" id="p2SkillName">Dash</span>
+      <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[11px] text-amber-300 font-mono" id="p2SkillCd">O · RDY</span>
+      <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[11px] text-rose-300 font-mono" id="p2AtkCd">U · RDY</span>
+    </div>
+  </div>
+
+  <!-- HOME / MENU OVERLAY -->
+  <div id="homeScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl flex flex-col items-center">
+      <!-- Title -->
+      <div class="text-center mb-8">
+        <div id="homeControlsBanner" class="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200 text-[11px] sm:text-xs font-bold tracking-wide mb-3 max-w-full">
+          P1: WASD Move | E Attack | Q Skill • P2: IJKL Move | U Attack | O Skill
+        </div>
+        <h1 class="title-font text-6xl sm:text-7xl font-bold tracking-tight text-white drop-shadow-[0_6px_25px_rgba(56,189,248,0.45)]">
+          Oops! <span class="text-sky-400">Orb!</span>
+        </h1>
+      </div>
+
+      <!-- Main Mode Buttons -->
+      <div id="mainModeButtons" class="flex flex-col sm:flex-row gap-4 w-full max-w-md justify-center">
+        <button onclick="openAiSetup()" class="arcade-btn flex-1 py-4 px-6 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white font-extrabold text-lg shadow-[0_10px_30px_rgba(14,165,233,0.4)] cursor-pointer border border-sky-300/40" data-i18n="playWithAI">
+          Play with AI
+        </button>
+        <button onclick="open2pSetup()" class="arcade-btn flex-1 py-4 px-6 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white font-extrabold text-lg shadow-[0_10px_30px_rgba(244,63,94,0.38)] cursor-pointer border border-rose-300/40" data-i18n="twoPlayer">
+          2 Player
+        </button>
+      </div>
+
+      <!-- Play with AI Setup Panel -->
+      <div id="aiSetupPanel" class="hidden setup-center-panel w-full max-w-xl rounded-3xl p-5 sm:p-6 mt-2">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-extrabold text-sky-400" data-i18n="playWithAI">Play with AI</h2>
+          <button onclick="backToMainMenu()" class="text-xs font-bold text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800/80 cursor-pointer" data-i18n="back">Back</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="teamSize">Team Size (per team)</label>
+            <select id="aiTeamSize" onchange="renderAiLevelControls()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-sky-400">
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="yourSkill">Your Skill (Blue)</label>
+            <select id="aiPlayerSkill" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-sky-400">
+              <option value="Random" data-i18n="skillRandom">Random</option>
+              <option value="Dash" data-i18n="skillDash">Dash</option>
+              <option value="Magnet Ball" data-i18n="skillMagnet">Magnet Ball</option>
+              <option value="Lag" data-i18n="skillLag">Lag</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Skill description quick hint -->
+        <div class="text-[11px] text-slate-300 bg-slate-900/60 border border-slate-800 rounded-xl px-3 py-2 mb-4" id="aiSkillDesc"></div>
+
+        <!-- AI Levels container -->
+        <div class="max-h-56 overflow-y-auto nice-scroll pr-1 space-y-4 mb-5">
+          <div id="teammateLevelsWrapper" class="hidden">
+            <div class="text-xs font-extrabold text-sky-400 mb-2" data-i18n="teammateAiLv">Teammate AI Level (0–100)</div>
+            <div id="teammateLevelsList" class="space-y-2"></div>
+          </div>
+          <div>
+            <div class="text-xs font-extrabold text-rose-400 mb-2" data-i18n="opponentAiLv">Opponent AI Level (0–100)</div>
+            <div id="opponentLevelsList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <button onclick="startMatch('ai')" class="arcade-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-lg shadow-[0_8px_24px_rgba(16,185,129,0.4)] cursor-pointer" data-i18n="startBtn">
+          Start!
+        </button>
+      </div>
+
+      <!-- 2 Player Setup Panel -->
+      <div id="pvpSetupPanel" class="hidden setup-center-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 mt-2">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xl font-extrabold text-rose-400" data-i18n="twoPlayer">2 Player</h2>
+          <button onclick="backToMainMenu()" class="text-xs font-bold text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800/80 cursor-pointer" data-i18n="back">Back</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+          <div class="bg-slate-900/70 border border-sky-500/30 rounded-2xl p-3.5">
+            <div class="text-sm font-extrabold text-sky-400 mb-2" data-i18n="blueP1">Blue Team (1P)</div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1" data-i18n="skill">Skill</label>
+            <select id="p1SkillSelect" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 text-sm font-bold text-white outline-none mb-2.5">
+              <option value="Random" data-i18n="skillRandom">Random</option>
+              <option value="Dash" data-i18n="skillDash">Dash</option>
+              <option value="Magnet Ball" data-i18n="skillMagnet">Magnet Ball</option>
+              <option value="Lag" data-i18n="skillLag">Lag</option>
+            </select>
+            <div class="text-[11px] text-slate-300 space-y-0.5 font-mono" id="pvpP1Controls">
+              <div><span class="text-sky-300 font-bold">WASD</span> — <span data-i18n="move">Move</span></div>
+              <div><span class="text-sky-300 font-bold">E</span> — <span data-i18n="attack">Attack</span></div>
+              <div><span class="text-sky-300 font-bold">Q</span> — <span data-i18n="skill">Skill</span></div>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/70 border border-rose-500/30 rounded-2xl p-3.5">
+            <div class="text-sm font-extrabold text-rose-400 mb-2" data-i18n="redP2">Red Team (2P)</div>
+            <label class="block text-[11px] font-bold text-slate-300 mb-1" data-i18n="skill">Skill</label>
+            <select id="p2SkillSelect" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 text-sm font-bold text-white outline-none mb-2.5">
+              <option value="Random" data-i18n="skillRandom">Random</option>
+              <option value="Dash" data-i18n="skillDash">Dash</option>
+              <option value="Magnet Ball" data-i18n="skillMagnet">Magnet Ball</option>
+              <option value="Lag" data-i18n="skillLag">Lag</option>
+            </select>
+            <div class="text-[11px] text-slate-300 space-y-0.5 font-mono" id="pvpP2Controls">
+              <div><span class="text-rose-300 font-bold">IJKL</span> — <span data-i18n="move">Move</span></div>
+              <div><span class="text-rose-300 font-bold">U</span> — <span data-i18n="attack">Attack</span></div>
+              <div><span class="text-rose-300 font-bold">O</span> — <span data-i18n="skill">Skill</span></div>
+            </div>
+          </div>
+        </div>
+
+        <button onclick="startMatch('2p')" class="arcade-btn w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-extrabold text-lg shadow-[0_8px_24px_rgba(16,185,129,0.4)] cursor-pointer" data-i18n="startBtn">
+          Start!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- VICTORY OVERLAY -->
+  <div id="victoryScreen" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl p-7 max-w-md w-full text-center">
+      <div class="text-5xl mb-2" id="victoryEmoji">🏆</div>
+      <h2 id="victoryTitle" class="title-font text-4xl font-bold mb-2 text-sky-400">Blue Wins!</h2>
+      <p id="victoryStats" class="text-sm text-slate-300 mb-6 font-semibold"></p>
+      <div class="flex flex-col sm:flex-row gap-2.5">
+        <button onclick="playAgain()" class="arcade-btn flex-1 py-3 px-3 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm cursor-pointer" data-i18n="playAgain">Play Again</button>
+        <button id="btnWatchReplay" onclick="openReplayMode()" class="arcade-btn flex-1 py-3 px-3 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-sm cursor-pointer" data-i18n="watchReplay">Watch Replay</button>
+        <button onclick="returnToHome()" class="arcade-btn flex-1 py-3 px-3 rounded-xl bg-slate-800 text-white font-extrabold text-sm border border-slate-600 cursor-pointer" data-i18n="home">Home</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REPLAY CONTROL BAR -->
+  <div id="replayHud" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-40 w-[94%] max-w-2xl glass-panel rounded-2xl px-4 py-3 flex flex-col gap-2">
+    <div class="flex items-center justify-between gap-2 text-xs font-bold">
+      <div class="flex items-center gap-2 text-sky-300">
+        <span class="px-2 py-0.5 rounded-md bg-sky-500/20 border border-sky-400/30 font-extrabold" data-i18n="replayBadge">REPLAY</span>
+        <span id="replayTimeLabel" class="font-mono text-slate-200">0.0s / 0.0s</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="btnReplayPlayPause" onclick="toggleReplayPause()" class="arcade-btn px-3 py-1 rounded-lg bg-emerald-500 text-slate-950 font-extrabold cursor-pointer" data-i18n="pause">Pause</button>
+        <button onclick="restartReplay()" class="arcade-btn px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-600 font-bold cursor-pointer" data-i18n="restart">Restart</button>
+        <div class="flex items-center gap-1 bg-slate-900/90 border border-slate-700 rounded-lg p-0.5" id="replaySpeedButtons">
+          <button data-speed="0.5" onclick="setReplaySpeed(0.5)" class="replay-spd-btn px-2 py-0.5 rounded text-[11px] font-mono font-bold text-slate-300 hover:text-white cursor-pointer">0.5x</button>
+          <button data-speed="0.7" onclick="setReplaySpeed(0.7)" class="replay-spd-btn px-2 py-0.5 rounded text-[11px] font-mono font-bold text-slate-300 hover:text-white cursor-pointer">0.7x</button>
+          <button data-speed="1" onclick="setReplaySpeed(1)" class="replay-spd-btn px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-sky-500 text-slate-950 cursor-pointer">1x</button>
+          <button data-speed="1.5" onclick="setReplaySpeed(1.5)" class="replay-spd-btn px-2 py-0.5 rounded text-[11px] font-mono font-bold text-slate-300 hover:text-white cursor-pointer">1.5x</button>
+          <button data-speed="2" onclick="setReplaySpeed(2)" class="replay-spd-btn px-2 py-0.5 rounded text-[11px] font-mono font-bold text-slate-300 hover:text-white cursor-pointer">2x</button>
+        </div>
+        <button onclick="exitReplayMode()" class="arcade-btn px-3 py-1 rounded-lg bg-rose-500/90 hover:bg-rose-500 text-white font-extrabold cursor-pointer" data-i18n="exitReplay">Exit Replay</button>
+      </div>
+    </div>
+    <input id="replayScrubber" type="range" min="0" max="1000" value="0" step="1" oninput="scrubReplay(this.value)" class="w-full cursor-pointer" />
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl p-6 max-w-lg w-full max-h-[90vh] overflow-y-auto nice-scroll">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-white" data-i18n="setting">Setting</h3>
+        <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+
+      <!-- Language Toggle -->
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-300 mb-2" data-i18n="language">Language</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="langEnBtn" onclick="setLanguage('en')" class="py-2 rounded-xl text-sm font-bold border transition cursor-pointer">English</button>
+          <button id="langZhBtn" onclick="setLanguage('zh')" class="py-2 rounded-xl text-sm font-bold border transition cursor-pointer">繁中</button>
+        </div>
+      </div>
+
+      <!-- Volume Slider -->
+      <div class="mb-5">
+        <div class="flex items-center justify-between mb-2">
+          <label class="text-xs font-bold text-slate-300" data-i18n="sfxVolume">SFX Volume</label>
+          <span id="volumeReadout" class="text-xs font-extrabold text-sky-400">70%</span>
+        </div>
+        <input id="volumeSlider" type="range" min="0" max="100" value="70" oninput="setVolume(this.value)" class="w-full cursor-pointer" />
+      </div>
+
+      <!-- Keybindings Section -->
+      <div class="mb-5 pt-4 border-t border-slate-700/60">
+        <div class="flex items-center justify-between mb-3">
+          <label class="text-xs font-extrabold text-white uppercase tracking-wider" data-i18n="keybindings">Keybindings</label>
+          <button onclick="resetKeybindings()" class="text-[11px] font-bold text-amber-300 hover:text-amber-200 px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 cursor-pointer" data-i18n="resetKeys">Reset Keys</button>
+        </div>
+        <div id="keybindStatusHint" class="hidden text-[11px] font-bold text-sky-300 bg-sky-500/15 border border-sky-400/30 rounded-xl px-3 py-1.5 mb-3 text-center" data-i18n="pressAnyKey">
+          Press any key... (Esc to cancel)
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="keybindGrid">
+          <!-- Populated dynamically by renderKeybindingsUI() -->
+        </div>
+      </div>
+
+      <button onclick="closeSettings()" class="arcade-btn w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-sm cursor-pointer" data-i18n="close">Close</button>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. TRANSLATIONS (English Default / Traditional Chinese 繁中)
+    // =========================================================================
+    const I18N = {
+      en: {
+        setting: "Setting",
+        menu: "Menu",
+        home: "Home",
+        back: "Back",
+        close: "Close",
+        language: "Language",
+        sfxVolume: "SFX Volume",
+        playWithAI: "Play with AI",
+        twoPlayer: "2 Player",
+        teamSize: "Team Size (per team)",
+        yourSkill: "Your Skill (Blue)",
+        skill: "Skill",
+        skillRandom: "Random",
+        skillDash: "Dash",
+        skillMagnet: "Magnet Ball",
+        skillLag: "Lag",
+        teammateAiLv: "Teammate AI Level (0–100)",
+        opponentAiLv: "Opponent AI Level (0–100)",
+        teammate: "Teammate",
+        opponent: "Opponent",
+        startBtn: "Start!",
+        playAgain: "Play Again",
+        blue: "Blue",
+        red: "Red",
+        blueP1: "Blue Team (1P)",
+        redP2: "Red Team (2P)",
+        p1Label: "1P",
+        p2Label: "2P",
+        move: "Move",
+        attack: "Attack",
+        hits: "Hits",
+        you: "YOU",
+        blueWins: "Blue Team Wins!",
+        redWins: "Red Team Wins!",
+        victoryStats: "Max Speed: {speed}x  ·  Total Hits: {hits}",
+        ready: "RDY",
+        magnetArmed: "🧲 Magnet Armed",
+        lagArmed: "👾 Lag Armed",
+        lagActive: "👾 Lag Active",
+        keybindings: "Keybindings",
+        resetKeys: "Reset Keys",
+        pressAnyKey: "Press any key... (Esc to cancel)",
+        keyUp: "Up",
+        keyDown: "Down",
+        keyLeft: "Left",
+        keyRight: "Right",
+        watchReplay: "Watch Replay",
+        replayBadge: "REPLAY",
+        pause: "Pause",
+        play: "Play",
+        restart: "Restart",
+        exitReplay: "Exit Replay",
+        descDash: "Dash (CD 5s): Surge forward 5 body diameters in your movement direction.",
+        descMagnet: "Magnet Ball (CD 10s): After next opponent hit, chases your team 1s then reverses to a random opponent.",
+        descLag: "Lag (CD 10s): On your next hit, orb blinks 0.2s visible every 0.5s until an opponent hits it.",
+        descRandom: "Random: Picks one of Dash, Magnet Ball, or Lag when the match starts."
+      },
+      zh: {
+        setting: "設定",
+        menu: "選單",
+        home: "首頁",
+        back: "返回",
+        close: "關閉",
+        language: "語言",
+        sfxVolume: "音效音量",
+        playWithAI: "對戰 AI",
+        twoPlayer: "雙人對戰",
+        teamSize: "每隊人數",
+        yourSkill: "你的技能 (藍隊)",
+        skill: "技能",
+        skillRandom: "隨機",
+        skillDash: "衝刺 (Dash)",
+        skillMagnet: "磁力球 (Magnet Ball)",
+        skillLag: "閃現 (Lag)",
+        teammateAiLv: "隊友 AI 等級 (0–100)",
+        opponentAiLv: "對手 AI 等級 (0–100)",
+        teammate: "隊友",
+        opponent: "對手",
+        startBtn: "開始！",
+        playAgain: "再玩一次",
+        blue: "藍隊",
+        red: "紅隊",
+        blueP1: "藍隊 (1P)",
+        redP2: "紅隊 (2P)",
+        p1Label: "1P",
+        p2Label: "2P",
+        move: "移動",
+        attack: "攻擊",
+        hits: "反彈",
+        you: "你",
+        blueWins: "藍隊獲勝！",
+        redWins: "紅隊獲勝！",
+        victoryStats: "最高球速：{speed}x  ·  總反彈：{hits}",
+        ready: "就緒",
+        magnetArmed: "🧲 磁力就緒",
+        lagArmed: "👾 閃現就緒",
+        lagActive: "👾 閃現干擾中",
+        keybindings: "按鍵設定",
+        resetKeys: "重置按鍵",
+        pressAnyKey: "請按任意鍵... (按 Esc 取消)",
+        keyUp: "上",
+        keyDown: "下",
+        keyLeft: "左",
+        keyRight: "右",
+        watchReplay: "觀看回放",
+        replayBadge: "回放",
+        pause: "暫停",
+        play: "播放",
+        restart: "重播",
+        exitReplay: "離開回放",
+        descDash: "衝刺 (CD 5s)：向移動方向快速突進 5 個身體直徑。",
+        descMagnet: "磁力球 (CD 10s)：下次對手打到球後，先追我方 1 秒，再突然折返追隨機對手。",
+        descLag: "閃現 (CD 10s)：自己打到球後，球每 0.5 秒顯示 0.2 秒，直到對手打到球時解除。",
+        descRandom: "隨機：開局時從衝刺、磁力球、閃現中隨機抽取一招。"
+      }
+    };
+
+    let currentLang = 'en';
+    let sfxVolume = 0.7;
+
+    // Default keybindings using KeyboardEvent.code
+    const DEFAULT_KEYBINDS = {
+      p1: { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', attack: 'KeyE', skill: 'KeyQ' },
+      p2: { up: 'KeyI', down: 'KeyK', left: 'KeyJ', right: 'KeyL', attack: 'KeyU', skill: 'KeyO' }
+    };
+
+    let keybinds = JSON.parse(JSON.stringify(DEFAULT_KEYBINDS));
+    let listeningTarget = null; // { player: 'p1'|'p2', action: string }
+
+    function formatKeyCode(code) {
+      if (!code) return '?';
+      if (code.startsWith('Key')) return code.slice(3);
+      if (code.startsWith('Digit')) return code.slice(5);
+      if (code === 'ArrowUp') return '↑';
+      if (code === 'ArrowDown') return '↓';
+      if (code === 'ArrowLeft') return '←';
+      if (code === 'ArrowRight') return '→';
+      if (code === 'Space') return 'Space';
+      if (code === 'ShiftLeft') return 'L-Shift';
+      if (code === 'ShiftRight') return 'R-Shift';
+      if (code === 'ControlLeft') return 'L-Ctrl';
+      if (code === 'ControlRight') return 'R-Ctrl';
+      if (code === 'Enter') return 'Enter';
+      return code;
+    }
+
+    function loadSettings() {
+      try {
+        const saved = localStorage.getItem('oopsOrbSettings_v1');
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed.lang === 'en' || parsed.lang === 'zh') currentLang = parsed.lang;
+          if (typeof parsed.volume === 'number') sfxVolume = Math.max(0, Math.min(1, parsed.volume));
+          if (parsed.keybinds && parsed.keybinds.p1 && parsed.keybinds.p2) {
+            keybinds = {
+              p1: { ...DEFAULT_KEYBINDS.p1, ...parsed.keybinds.p1 },
+              p2: { ...DEFAULT_KEYBINDS.p2, ...parsed.keybinds.p2 }
+            };
+          }
+        }
+      } catch (e) {}
+      document.getElementById('volumeSlider').value = Math.round(sfxVolume * 100);
+      document.getElementById('volumeReadout').textContent = `${Math.round(sfxVolume * 100)}%`;
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem('oopsOrbSettings_v1', JSON.stringify({
+          lang: currentLang,
+          volume: sfxVolume,
+          keybinds
+        }));
+      } catch (e) {}
+    }
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
+    function updateControlHints() {
+      const p1Move = `${formatKeyCode(keybinds.p1.up)}${formatKeyCode(keybinds.p1.left)}${formatKeyCode(keybinds.p1.down)}${formatKeyCode(keybinds.p1.right)}`;
+      const p2Move = `${formatKeyCode(keybinds.p2.up)}${formatKeyCode(keybinds.p2.left)}${formatKeyCode(keybinds.p2.down)}${formatKeyCode(keybinds.p2.right)}`;
+      const banner = document.getElementById('homeControlsBanner');
+      if (banner) {
+        if (currentLang === 'zh') {
+          banner.textContent = `藍隊：${p1Move} 移動 | ${formatKeyCode(keybinds.p1.attack)} 攻擊 | ${formatKeyCode(keybinds.p1.skill)} 技能 • 紅隊：${p2Move} 移動 | ${formatKeyCode(keybinds.p2.attack)} 攻擊 | ${formatKeyCode(keybinds.p2.skill)} 技能`;
+        } else {
+          banner.textContent = `P1: ${p1Move} Move | ${formatKeyCode(keybinds.p1.attack)} Attack | ${formatKeyCode(keybinds.p1.skill)} Skill • P2: ${p2Move} Move | ${formatKeyCode(keybinds.p2.attack)} Attack | ${formatKeyCode(keybinds.p2.skill)} Skill`;
+        }
+      }
+      const p1Box = document.getElementById('pvpP1Controls');
+      if (p1Box) {
+        p1Box.innerHTML =
+          `<div><span class="text-sky-300 font-bold">${p1Move}</span> — <span>${t('move')}</span></div>` +
+          `<div><span class="text-sky-300 font-bold">${formatKeyCode(keybinds.p1.attack)}</span> — <span>${t('attack')}</span></div>` +
+          `<div><span class="text-sky-300 font-bold">${formatKeyCode(keybinds.p1.skill)}</span> — <span>${t('skill')}</span></div>`;
+      }
+      const p2Box = document.getElementById('pvpP2Controls');
+      if (p2Box) {
+        p2Box.innerHTML =
+          `<div><span class="text-rose-300 font-bold">${p2Move}</span> — <span>${t('move')}</span></div>` +
+          `<div><span class="text-rose-300 font-bold">${formatKeyCode(keybinds.p2.attack)}</span> — <span>${t('attack')}</span></div>` +
+          `<div><span class="text-rose-300 font-bold">${formatKeyCode(keybinds.p2.skill)}</span> — <span>${t('skill')}</span></div>`;
+      }
+    }
+
+    function renderKeybindingsUI() {
+      const grid = document.getElementById('keybindGrid');
+      if (!grid) return;
+      const actions = [
+        { key: 'up', label: 'keyUp' },
+        { key: 'down', label: 'keyDown' },
+        { key: 'left', label: 'keyLeft' },
+        { key: 'right', label: 'keyRight' },
+        { key: 'attack', label: 'attack' },
+        { key: 'skill', label: 'skill' }
+      ];
+      grid.innerHTML = '';
+      ['p1', 'p2'].forEach(pid => {
+        const card = document.createElement('div');
+        card.className = `bg-slate-900/80 border ${pid === 'p1' ? 'border-sky-500/30' : 'border-rose-500/30'} rounded-2xl p-3 space-y-1.5`;
+        const header = document.createElement('div');
+        header.className = `text-xs font-extrabold mb-2 ${pid === 'p1' ? 'text-sky-400' : 'text-rose-400'}`;
+        header.textContent = pid === 'p1' ? t('blueP1') : t('redP2');
+        card.appendChild(header);
+
+        actions.forEach(act => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 text-xs';
+          const lbl = document.createElement('span');
+          lbl.className = 'text-slate-300 font-semibold';
+          lbl.textContent = t(act.label);
+
+          const btn = document.createElement('button');
+          const isListening = listeningTarget && listeningTarget.player === pid && listeningTarget.action === act.key;
+          btn.className = isListening
+            ? 'px-2.5 py-1 rounded-lg bg-sky-500 text-slate-950 font-mono font-extrabold text-[11px] min-w-[68px] cursor-pointer animate-pulse'
+            : 'px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 font-mono font-bold text-[11px] min-w-[68px] cursor-pointer';
+          btn.textContent = isListening ? '...' : formatKeyCode(keybinds[pid][act.key]);
+          btn.onclick = () => startRebind(pid, act.key);
+
+          row.appendChild(lbl);
+          row.appendChild(btn);
+          card.appendChild(row);
+        });
+        grid.appendChild(card);
+      });
+      const hint = document.getElementById('keybindStatusHint');
+      if (hint) hint.classList.toggle('hidden', !listeningTarget);
+    }
+
+    function startRebind(player, action) {
+      playClickSound();
+      listeningTarget = { player, action };
+      renderKeybindingsUI();
+    }
+
+    function resetKeybindings() {
+      playClickSound();
+      listeningTarget = null;
+      keybinds = JSON.parse(JSON.stringify(DEFAULT_KEYBINDS));
+      saveSettings();
+      renderKeybindingsUI();
+      updateControlHints();
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+      // Update language toggle styling
+      const enBtn = document.getElementById('langEnBtn');
+      const zhBtn = document.getElementById('langZhBtn');
+      if (currentLang === 'en') {
+        enBtn.className = "py-2 rounded-xl text-sm font-bold border border-sky-400 bg-sky-500/20 text-sky-300 cursor-pointer";
+        zhBtn.className = "py-2 rounded-xl text-sm font-bold border border-slate-700 bg-slate-900 text-slate-400 cursor-pointer";
+      } else {
+        zhBtn.className = "py-2 rounded-xl text-sm font-bold border border-sky-400 bg-sky-500/20 text-sky-300 cursor-pointer";
+        enBtn.className = "py-2 rounded-xl text-sm font-bold border border-slate-700 bg-slate-900 text-slate-400 cursor-pointer";
+      }
+      updateSkillDesc();
+      updateControlHints();
+      renderKeybindingsUI();
+      renderAiLevelControls(true);
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      saveSettings();
+      playClickSound();
+      applyTranslations();
+    }
+
+    function setVolume(val) {
+      sfxVolume = Math.max(0, Math.min(1, Number(val) / 100));
+      document.getElementById('volumeReadout').textContent = `${Math.round(sfxVolume * 100)}%`;
+      saveSettings();
+    }
+
+    function updateSkillDesc() {
+      const sel = document.getElementById('aiPlayerSkill').value;
+      const box = document.getElementById('aiSkillDesc');
+      if (sel === 'Dash') box.textContent = t('descDash');
+      else if (sel === 'Magnet Ball') box.textContent = t('descMagnet');
+      else if (sel === 'Lag') box.textContent = t('descLag');
+      else box.textContent = t('descRandom');
+    }
+    document.getElementById('aiPlayerSkill').addEventListener('change', updateSkillDesc);
+
+    function openSettings() {
+      playClickSound();
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+    function closeSettings() {
+      playClickSound();
+      listeningTarget = null;
+      renderKeybindingsUI();
+      document.getElementById('settingsModal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 2. WEB AUDIO API SYNTHESIZER
+    // =========================================================================
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+    }
+
+    function playTone(freqStart, freqEnd, duration, type = 'sine', gainPeak = 0.25) {
+      if (sfxVolume <= 0) return;
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freqStart, now);
+      osc.frequency.exponentialRampToValueAtTime(Math.max(40, freqEnd), now + duration);
+      gain.gain.setValueAtTime(gainPeak * sfxVolume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    }
+
+    function playClickSound() { playTone(620, 820, 0.06, 'triangle', 0.14); }
+    function playSwingSound() { playTone(260, 140, 0.12, 'triangle', 0.14); }
+    function playParrySound(mult) {
+      const pitch = Math.min(1100, 320 + mult * 85);
+      playTone(pitch, pitch * 1.45, 0.14, 'sawtooth', 0.2);
+      playTone(pitch * 0.75, pitch * 1.1, 0.18, 'sine', 0.18);
+    }
+    function playDashSound() { playTone(480, 160, 0.18, 'sawtooth', 0.16); }
+    function playMagnetArmSound() { playTone(380, 740, 0.2, 'sine', 0.2); }
+    function playMagnetReverseSound() {
+      playTone(900, 220, 0.18, 'sawtooth', 0.26);
+      playTone(500, 1200, 0.22, 'square', 0.14);
+    }
+    function playLagSound() { playTone(220, 95, 0.16, 'square', 0.16); }
+    function playElimSound() {
+      playTone(180, 50, 0.3, 'sawtooth', 0.28);
+      playTone(110, 42, 0.36, 'triangle', 0.22);
+    }
+    function playVictorySound() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((n, i) => {
+        setTimeout(() => playTone(n, n * 1.02, 0.24, 'triangle', 0.2), i * 110);
+      });
+    }
+
+    // =========================================================================
+    // 3. MENU & AI LEVEL CONFIGURATION
+    // =========================================================================
+    let teammateAiLevels = [];
+    let opponentAiLevels = [50];
+
+    function openAiSetup() {
+      playClickSound();
+      document.getElementById('mainModeButtons').classList.add('hidden');
+      document.getElementById('pvpSetupPanel').classList.add('hidden');
+      document.getElementById('aiSetupPanel').classList.remove('hidden');
+      renderAiLevelControls();
+    }
+
+    function open2pSetup() {
+      playClickSound();
+      document.getElementById('mainModeButtons').classList.add('hidden');
+      document.getElementById('aiSetupPanel').classList.add('hidden');
+      document.getElementById('pvpSetupPanel').classList.remove('hidden');
+    }
+
+    function backToMainMenu() {
+      playClickSound();
+      document.getElementById('aiSetupPanel').classList.add('hidden');
+      document.getElementById('pvpSetupPanel').classList.add('hidden');
+      document.getElementById('mainModeButtons').classList.remove('hidden');
+    }
+
+    function renderAiLevelControls(preserveOnly = false) {
+      const size = Number(document.getElementById('aiTeamSize').value) || 1;
+      const neededTeammates = Math.max(0, size - 1);
+      while (teammateAiLevels.length < neededTeammates) teammateAiLevels.push(50);
+      teammateAiLevels.length = neededTeammates;
+
+      while (opponentAiLevels.length < size) opponentAiLevels.push(50);
+      opponentAiLevels.length = size;
+
+      const tmWrapper = document.getElementById('teammateLevelsWrapper');
+      const tmList = document.getElementById('teammateLevelsList');
+      tmList.innerHTML = '';
+      if (neededTeammates > 0) {
+        tmWrapper.classList.remove('hidden');
+        teammateAiLevels.forEach((lv, i) => {
+          tmList.appendChild(createLevelRow(`${t('teammate')} ${i + 1}`, lv, 'sky', val => {
+            teammateAiLevels[i] = val;
+          }));
+        });
+      } else {
+        tmWrapper.classList.add('hidden');
+      }
+
+      const oppList = document.getElementById('opponentLevelsList');
+      oppList.innerHTML = '';
+      opponentAiLevels.forEach((lv, i) => {
+        oppList.appendChild(createLevelRow(`${t('opponent')} ${i + 1}`, lv, 'rose', val => {
+          opponentAiLevels[i] = val;
+        }));
+      });
+    }
+
+    function createLevelRow(label, initialVal, color, onChange) {
+      const row = document.createElement('div');
+      row.className = "flex items-center gap-3 bg-slate-900/75 border border-slate-800 rounded-xl px-3 py-2";
+      const lbl = document.createElement('span');
+      lbl.className = `text-xs font-bold w-24 shrink-0 ${color === 'sky' ? 'text-sky-300' : 'text-rose-300'}`;
+      lbl.textContent = label;
+
+      const slider = document.createElement('input');
+      slider.type = 'range';
+      slider.min = 0;
+      slider.max = 100;
+      slider.value = initialVal;
+      slider.className = "flex-1 cursor-pointer";
+
+      const num = document.createElement('span');
+      num.className = "text-xs font-mono font-extrabold text-white w-12 text-right";
+      num.textContent = `Lv.${initialVal}`;
+
+      slider.oninput = () => {
+        const v = Number(slider.value);
+        num.textContent = `Lv.${v}`;
+        onChange(v);
+      };
+
+      row.appendChild(lbl);
+      row.appendChild(slider);
+      row.appendChild(num);
+      return row;
+    }
+
+    // =========================================================================
+    // 4. GAME ENGINE & CONSTANTS
+    // =========================================================================
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const SKILLS = ['Dash', 'Magnet Ball', 'Lag'];
+    const BASE_RADIUS = 22;                   // Reference base radius (22px)
+    const PLAYER_RADIUS = BASE_RADIUS * 0.7;  // Visual & hurtbox radius (~15.4px)
+    const ATTACK_INNER_RADIUS = BASE_RADIUS;  // Attack ring inner radius (22px)
+    const ATTACK_OUTER_RADIUS = BASE_RADIUS * 2; // Attack ring outer radius (44px)
+    const MAX_SPEED = 472.5;                  // 1.5x standard speed (px/sec)
+    const ACCEL_TIME = 0.7;                   // 0.7s from standstill to max speed
+    const ACCEL_RATE = MAX_SPEED / ACCEL_TIME;
+    const ATTACK_DURATION = 0.18;             // 360 ring active hitbox duration
+    const ATTACK_COOLDOWN = 1.5;              // 1.5s cooldown
+    const ORB_BASE_SPEED = 240;               // starting orb speed
+    const ORB_RADIUS = 13;
+
+    let gameState = 'menu'; // 'menu' | 'countdown' | 'playing' | 'victory' | 'replay'
+    let gameMode = 'ai';    // 'ai' | '2p'
+    let lastMatchConfig = null;
+    let countdownTimer = 0;
+    let matchTime = 0;
+    let hitstopTimer = 0;
+    let shakePower = 0;
+
+    // Match recording & immutable replay storage (snapshots + continuous movement paths)
+    let activeRecording = null;
+    let savedReplay = null;
+    let replayState = {
+      time: 0,
+      paused: false,
+      speed: 1.0,
+      isScrubbing: false
+    };
+
+    // Arena rectangle in canvas coordinates
+    let arena = { x: 40, y: 80, w: 800, h: 500 };
+    let players = [];
+    let orb = null;
+    let particles = [];
+    let afterimages = [];
+    let totalHits = 0;
+    let maxSpeedMult = 1;
+
+    // Input state tracked by KeyboardEvent.code
+    const keys = {};
+    window.addEventListener('keydown', e => {
+      if (listeningTarget) {
+        e.preventDefault();
+        if (e.code === 'Escape') {
+          listeningTarget = null;
+          renderKeybindingsUI();
+          return;
+        }
+        keybinds[listeningTarget.player][listeningTarget.action] = e.code;
+        listeningTarget = null;
+        saveSettings();
+        playClickSound();
+        renderKeybindingsUI();
+        updateControlHints();
+        return;
+      }
+
+      const code = e.code;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) e.preventDefault();
+      if (!keys[code]) {
+        keys[code] = true;
+        handleKeyTap(code);
+      }
+    });
+    window.addEventListener('keyup', e => {
+      keys[e.code] = false;
+    });
+    window.addEventListener('keyup', e => {
+      keys[e.key.toLowerCase()] = false;
+    });
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Compute clean rectangular arena with safe margin for HUD
+      const padX = Math.max(20, Math.min(64, w * 0.05));
+      const padTop = 74;
+      const padBottom = 78;
+      arena.x = padX;
+      arena.y = padTop;
+      arena.w = Math.max(260, w - padX * 2);
+      arena.h = Math.max(220, h - padTop - padBottom);
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function resolveSkill(choice) {
+      if (choice === 'Random') return SKILLS[Math.floor(Math.random() * SKILLS.length)];
+      return choice;
+    }
+
+    function skillCooldownOf(skill) {
+      if (skill === 'Dash') return 5;
+      return 10; // Magnet Ball & Lag
+    }
+
+    function localizedSkillName(skill) {
+      if (skill === 'Dash') return t('skillDash');
+      if (skill === 'Magnet Ball') return t('skillMagnet');
+      if (skill === 'Lag') return t('skillLag');
+      return skill;
+    }
+
+    function startMatch(mode) {
+      ensureAudio();
+      playClickSound();
+      gameMode = mode;
+      const teamSize = mode === 'ai' ? (Number(document.getElementById('aiTeamSize').value) || 1) : 1;
+      const p1SkillChoice = mode === 'ai'
+        ? document.getElementById('aiPlayerSkill').value
+        : document.getElementById('p1SkillSelect').value;
+      const p2SkillChoice = mode === '2p' ? document.getElementById('p2SkillSelect').value : 'Random';
+
+      lastMatchConfig = {
+        mode,
+        teamSize,
+        p1SkillChoice,
+        p2SkillChoice,
+        teammateAiLevels: [...teammateAiLevels],
+        opponentAiLevels: [...opponentAiLevels]
+      };
+      launchFromConfig(lastMatchConfig);
+    }
+
+    function playAgain() {
+      playClickSound();
+      if (lastMatchConfig) launchFromConfig(lastMatchConfig);
+    }
+
+    function returnToHome() {
+      playClickSound();
+      gameState = 'menu';
+      document.getElementById('victoryScreen').classList.add('hidden');
+      document.getElementById('hud').classList.add('hidden');
+      document.getElementById('bottomHud').classList.add('hidden');
+      document.getElementById('btnInGameMenu').classList.add('hidden');
+      document.getElementById('homeScreen').classList.remove('hidden');
+    }
+
+    function launchFromConfig(cfg) {
+      players = [];
+      particles = [];
+      afterimages = [];
+      totalHits = 0;
+      maxSpeedMult = 1;
+      matchTime = 0;
+      hitstopTimer = 0;
+      shakePower = 0;
+
+      const blueX = arena.x + arena.w * 0.2;
+      const redX = arena.x + arena.w * 0.8;
+
+      // Spawn Blue Team
+      for (let i = 0; i < cfg.teamSize; i++) {
+        const y = arena.y + ((i + 1) / (cfg.teamSize + 1)) * arena.h;
+        const isHuman = i === 0;
+        const skill = isHuman ? resolveSkill(cfg.p1SkillChoice) : resolveSkill('Random');
+        const aiLv = isHuman ? 100 : (cfg.teammateAiLevels[i - 1] ?? 50);
+        players.push(createPlayer('blue', isHuman ? 'human1' : 'ai', blueX, y, skill, aiLv, isHuman));
+      }
+
+      // Spawn Red Team
+      for (let i = 0; i < cfg.teamSize; i++) {
+        const y = arena.y + ((i + 1) / (cfg.teamSize + 1)) * arena.h;
+        const isHuman2 = cfg.mode === '2p' && i === 0;
+        const skill = isHuman2 ? resolveSkill(cfg.p2SkillChoice) : resolveSkill('Random');
+        const aiLv = isHuman2 ? 100 : (cfg.opponentAiLevels[i] ?? 50);
+        players.push(createPlayer('red', isHuman2 ? 'human2' : 'ai', redX, y, skill, aiLv, false));
+      }
+
+      spawnOrb(0);
+      countdownTimer = 2.0;
+      gameState = 'countdown';
+
+      // Start fresh immutable match recording (snapshots + movement traces)
+      activeRecording = {
+        mode: cfg.mode,
+        duration: 0,
+        frames: [],
+        movementLog: players.map(p => ({
+          team: p.team,
+          control: p.control,
+          isMainPlayer: p.isMainPlayer,
+          points: [{
+            time: 0,
+            x: p.x / Math.max(1, window.innerWidth),
+            y: p.y / Math.max(1, window.innerHeight),
+            alive: p.alive
+          }]
+        })),
+        orbPath: orb ? [{
+          time: 0,
+          x: orb.x / Math.max(1, window.innerWidth),
+          y: orb.y / Math.max(1, window.innerHeight),
+          color: getOrbColor(),
+          visible: !orb.lagActive || orb.lagTimer < 0.2
+        }] : []
+      };
+      savedReplay = null;
+      recordMatchFrame();
+
+      // UI toggles
+      document.getElementById('homeScreen').classList.add('hidden');
+      document.getElementById('victoryScreen').classList.add('hidden');
+      document.getElementById('replayHud').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+      document.getElementById('bottomHud').classList.remove('hidden');
+      document.getElementById('btnInGameMenu').classList.remove('hidden');
+      document.getElementById('p2SkillBadge').classList.toggle('hidden', cfg.mode !== '2p');
+    }
+
+    function getNormalizedArenaBounds() {
+      const w = Math.max(1, window.innerWidth);
+      const h = Math.max(1, window.innerHeight);
+      return {
+        x: arena.x / w,
+        y: arena.y / h,
+        w: arena.w / w,
+        h: arena.h / h
+      };
+    }
+
+    function recordMatchFrame() {
+      if (!activeRecording) return;
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      activeRecording.duration = matchTime;
+
+      // Record every movement sample for all players and the orb
+      if (Array.isArray(activeRecording.movementLog)) {
+        players.forEach((p, idx) => {
+          if (!activeRecording.movementLog[idx]) {
+            activeRecording.movementLog[idx] = {
+              team: p.team,
+              control: p.control,
+              isMainPlayer: p.isMainPlayer,
+              points: []
+            };
+          }
+          activeRecording.movementLog[idx].points.push({
+            time: matchTime,
+            x: p.x / vw,
+            y: p.y / vh,
+            alive: p.alive
+          });
+        });
+      }
+      if (orb && Array.isArray(activeRecording.orbPath)) {
+        activeRecording.orbPath.push({
+          time: matchTime,
+          x: orb.x / vw,
+          y: orb.y / vh,
+          color: getOrbColor(),
+          visible: !orb.lagActive || orb.lagTimer < 0.2
+        });
+      }
+
+      activeRecording.frames.push({
+        time: matchTime,
+        arenaNorm: getNormalizedArenaBounds(),
+        shake: shakePower,
+        players: players.map(p => ({
+          team: p.team,
+          control: p.control,
+          isMainPlayer: p.isMainPlayer,
+          isHuman: p.control === 'human1' || p.control === 'human2',
+          x: p.x / vw,
+          y: p.y / vh,
+          vx: p.vx,
+          vy: p.vy,
+          facingX: p.facingX,
+          facingY: p.facingY,
+          radius: p.radius,
+          alive: p.alive,
+          attackTimer: p.attackTimer,
+          attackCooldown: p.attackCooldown,
+          skill: p.skill,
+          skillCooldown: p.skillCooldown,
+          maxSkillCooldown: skillCooldownOf(p.skill),
+          magnetArmed: p.magnetArmed,
+          lagArmed: p.lagArmed,
+          aiLevel: p.aiLevel
+        })),
+        orb: orb ? {
+          x: orb.x / vw,
+          y: orb.y / vh,
+          vx: orb.vx,
+          vy: orb.vy,
+          speed: orb.speed,
+          mult: orb.mult,
+          radius: orb.radius,
+          targetId: orb.targetId,
+          color: getOrbColor(),
+          visible: !orb.lagActive || orb.lagTimer < 0.2,
+          lagActive: orb.lagActive,
+          magnetActive: orb.magnetActive,
+          respawnPause: orb.respawnPause
+        } : null,
+        totalHits,
+        afterimages: afterimages.map(a => ({
+          x: a.x / vw,
+          y: a.y / vh,
+          radius: a.radius,
+          color: a.color,
+          alpha: a.alpha
+        })),
+        particles: particles.map(pt => ({
+          x: pt.x / vw,
+          y: pt.y / vh,
+          vx: pt.vx,
+          vy: pt.vy,
+          size: pt.size,
+          color: pt.color,
+          life: pt.life,
+          maxLife: pt.maxLife
+        }))
+      });
+    }
+
+    function finalizeMatchRecording() {
+      if (!activeRecording) return;
+      recordMatchFrame();
+      // Deep-freeze a standalone snapshot so replay playback never mutates or overwrites it
+      savedReplay = JSON.parse(JSON.stringify(activeRecording));
+      activeRecording = null;
+    }
+
+    function openReplayMode() {
+      if (!savedReplay || !savedReplay.frames || savedReplay.frames.length === 0) return;
+      playClickSound();
+      gameState = 'replay';
+      gameMode = savedReplay.mode || gameMode;
+      replayState.time = 0;
+      replayState.paused = false;
+      replayState.speed = 1.0;
+      replayState.isScrubbing = false;
+
+      document.getElementById('victoryScreen').classList.add('hidden');
+      document.getElementById('homeScreen').classList.add('hidden');
+      document.getElementById('hud').classList.remove('hidden');
+      document.getElementById('bottomHud').classList.add('hidden');
+      document.getElementById('btnInGameMenu').classList.remove('hidden');
+      document.getElementById('replayHud').classList.remove('hidden');
+      syncReplayControlsUI();
+      updateReplayHud(getReplayFrameAtTime(replayState.time));
+    }
+
+    function exitReplayMode() {
+      if (gameState !== 'replay') return;
+      playClickSound();
+      replayState.paused = true;
+      document.getElementById('replayHud').classList.add('hidden');
+      gameState = 'victory';
+      document.getElementById('victoryScreen').classList.remove('hidden');
+    }
+
+    function toggleReplayPause() {
+      if (gameState !== 'replay' || !savedReplay) return;
+      playClickSound();
+      if (replayState.time >= savedReplay.duration && replayState.paused) {
+        replayState.time = 0;
+      }
+      replayState.paused = !replayState.paused;
+      syncReplayControlsUI();
+    }
+
+    function restartReplay() {
+      if (gameState !== 'replay' || !savedReplay) return;
+      playClickSound();
+      replayState.time = 0;
+      replayState.paused = false;
+      syncReplayControlsUI();
+      updateReplayHud(getReplayFrameAtTime(0));
+    }
+
+    function setReplaySpeed(spd) {
+      playClickSound();
+      replayState.speed = spd;
+      syncReplayControlsUI();
+    }
+
+    function scrubReplay(sliderVal) {
+      if (!savedReplay || savedReplay.duration <= 0) return;
+      const ratio = Math.max(0, Math.min(1, Number(sliderVal) / 1000));
+      replayState.time = ratio * savedReplay.duration;
+      updateReplayHud(getReplayFrameAtTime(replayState.time));
+    }
+
+    function syncReplayControlsUI() {
+      const ppBtn = document.getElementById('btnReplayPlayPause');
+      if (ppBtn) {
+        const ended = savedReplay && replayState.time >= savedReplay.duration;
+        ppBtn.textContent = (replayState.paused || ended) ? t('play') : t('pause');
+      }
+      document.querySelectorAll('.replay-spd-btn').forEach(btn => {
+        const bSpd = Number(btn.getAttribute('data-speed'));
+        if (bSpd === replayState.speed) {
+          btn.className = "replay-spd-btn px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-sky-500 text-slate-950 cursor-pointer";
+        } else {
+          btn.className = "replay-spd-btn px-2 py-0.5 rounded text-[11px] font-mono font-bold text-slate-300 hover:text-white cursor-pointer";
+        }
+      });
+    }
+
+    function getReplayFrameAtTime(targetTime) {
+      if (!savedReplay || !savedReplay.frames.length) return null;
+      const frames = savedReplay.frames;
+      if (targetTime <= frames[0].time) return frames[0];
+      if (targetTime >= frames[frames.length - 1].time) return frames[frames.length - 1];
+      let lo = 0, hi = frames.length - 1;
+      while (lo < hi - 1) {
+        const mid = (lo + hi) >> 1;
+        if (frames[mid].time <= targetTime) lo = mid;
+        else hi = mid;
+      }
+      return frames[lo];
+    }
+
+    function updateReplayHud(frame) {
+      if (!savedReplay) return;
+      const dur = Math.max(0.01, savedReplay.duration);
+      const cur = Math.max(0, Math.min(dur, replayState.time));
+      document.getElementById('replayTimeLabel').textContent = `${cur.toFixed(1)}s / ${dur.toFixed(1)}s`;
+      const scrubber = document.getElementById('replayScrubber');
+      if (scrubber) {
+        scrubber.value = String(Math.round((cur / dur) * 1000));
+      }
+      if (frame) {
+        const blueAlive = frame.players.filter(p => p.team === 'blue' && p.alive).length;
+        const redAlive = frame.players.filter(p => p.team === 'red' && p.alive).length;
+        document.getElementById('hudBlueAlive').textContent = blueAlive;
+        document.getElementById('hudRedAlive').textContent = redAlive;
+        document.getElementById('hudSpeed').textContent = `${frame.orb ? frame.orb.mult.toFixed(2) : '1.00'}x`;
+        document.getElementById('hudHits').textContent = frame.totalHits ?? 0;
+
+        const statusEl = document.getElementById('hudSkillStatus');
+        const pills = [];
+        if (frame.orb && frame.orb.lagActive) pills.push(`<span class="text-purple-300">${t('lagActive')}</span>`);
+        if (frame.players.some(p => p.alive && p.magnetArmed)) pills.push(`<span class="text-amber-300">${t('magnetArmed')}</span>`);
+        if (frame.players.some(p => p.alive && p.lagArmed)) pills.push(`<span class="text-fuchsia-300">${t('lagArmed')}</span>`);
+        if (pills.length > 0) {
+          statusEl.classList.remove('hidden');
+          statusEl.innerHTML = pills.join('<span class="text-slate-600">·</span>');
+        } else {
+          statusEl.classList.add('hidden');
+        }
+      }
+    }
+
+    function createPlayer(team, control, x, y, skill, aiLevel, isMainPlayer) {
+      return {
+        team,
+        control, // 'human1' | 'human2' | 'ai'
+        isMainPlayer,
+        x, y,
+        vx: 0, vy: 0,
+        facingX: team === 'blue' ? 1 : -1,
+        facingY: 0,
+        radius: PLAYER_RADIUS,
+        alive: true,
+        attackTimer: 0,
+        attackCooldown: 0,
+        skill,
+        skillCooldown: 0,
+        magnetArmed: false,
+        lagArmed: false,
+        aiLevel,
+        aiSkillWait: 50 / Math.max(aiLevel, 1),
+        aiParryRolled: false,
+        aiStrafeDir: Math.random() < 0.5 ? -1 : 1,
+        aiStrafeTimer: 1 + Math.random() * 2,
+        aiFakeSwingTimer: -1
+      };
+    }
+    function spawnOrb(pauseSeconds = 0) {
+      const aliveAll = players.filter(p => p.alive);
+      const target = aliveAll[Math.floor(Math.random() * aliveAll.length)];
+      orb = {
+        x: arena.x + arena.w / 2,
+        y: arena.y + arena.h / 2,
+        vx: 0,
+        vy: 0,
+        speed: ORB_BASE_SPEED,
+        mult: 1.0,
+        radius: ORB_RADIUS,
+        targetId: players.indexOf(target),
+        lastHitterTeam: null,
+        magnetActive: false,
+        magnetOwnerTeam: null,
+        magnetTimer: 0,
+        lagActive: false,
+        lagTimer: 0,
+        respawnPause: pauseSeconds
+      };
+    }
+
+    function handleKeyTap(code) {
+      if (gameState !== 'playing') return;
+      const p1 = players.find(p => p.alive && p.control === 'human1');
+      if (p1) {
+        if (code === keybinds.p1.attack) triggerAttack(p1);
+        if (code === keybinds.p1.skill) triggerSkill(p1);
+      }
+      const p2 = players.find(p => p.alive && p.control === 'human2');
+      if (p2) {
+        if (code === keybinds.p2.attack) triggerAttack(p2);
+        if (code === keybinds.p2.skill) triggerSkill(p2);
+      }
+    }
+
+    function triggerAttack(p) {
+      if (!p.alive || p.attackCooldown > 0) return;
+      p.attackTimer = ATTACK_DURATION;
+      p.attackCooldown = ATTACK_COOLDOWN;
+      playSwingSound();
+    }
+
+    function triggerSkill(p) {
+      if (!p.alive || p.skillCooldown > 0) return;
+      if (p.skill === 'Dash') {
+        const dist = p.radius * 2 * 5; // 5 body diameters
+        const dirLen = Math.hypot(p.facingX, p.facingY) || 1;
+        const dx = (p.facingX / dirLen);
+        const dy = (p.facingY / dirLen);
+        const steps = 8;
+        for (let s = 0; s < steps; s++) {
+          afterimages.push({
+            x: p.x + dx * (dist * s / steps),
+            y: p.y + dy * (dist * s / steps),
+            radius: p.radius,
+            color: p.team === 'blue' ? '#38bdf8' : '#fb7185',
+            alpha: 0.45 * (1 - s / steps) + 0.12
+          });
+        }
+        p.x = clamp(p.x + dx * dist, arena.x + p.radius, arena.x + arena.w - p.radius);
+        p.y = clamp(p.y + dy * dist, arena.y + p.radius, arena.y + arena.h - p.radius);
+        p.vx = dx * MAX_SPEED * 0.85;
+        p.vy = dy * MAX_SPEED * 0.85;
+        p.skillCooldown = 5;
+        playDashSound();
+      } else if (p.skill === 'Magnet Ball') {
+        p.magnetArmed = true;
+        p.skillCooldown = 10;
+        playMagnetArmSound();
+      } else if (p.skill === 'Lag') {
+        p.lagArmed = true;
+        p.skillCooldown = 10;
+        playLagSound();
+      }
+    }
+
+    function clamp(v, min, max) {
+      return Math.max(min, Math.min(max, v));
+    }
+
+    function spawnParticles(x, y, color, count = 16, speed = 220) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = speed * (0.35 + Math.random() * 0.85);
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          size: 3 + Math.random() * 5,
+          color,
+          life: 0.35 + Math.random() * 0.35,
+          maxLife: 0.7
+        });
+      }
+    }
+
+    // =========================================================================
+    // 5. SIMULATION UPDATE
+    // =========================================================================
+    let lastTime = performance.now();
+    function loop(now) {
+      const rawDt = (now - lastTime) / 1000;
+      lastTime = now;
+      const dt = Math.min(0.05, Math.max(0.001, rawDt));
+
+      update(dt);
+      render();
+      requestAnimationFrame(loop);
+    }
+
+    function update(dt) {
+      if (gameState === 'replay') {
+        if (savedReplay && !replayState.paused) {
+          // Final 1 second of the match plays at a fixed 0.25x dramatic slow motion
+          const inFinalSecond = savedReplay.duration > 0 && replayState.time >= savedReplay.duration - 1.0;
+          const effectiveSpeed = inFinalSecond ? 0.25 : replayState.speed;
+          replayState.time += dt * effectiveSpeed;
+          if (replayState.time >= savedReplay.duration) {
+            replayState.time = savedReplay.duration;
+            replayState.paused = true;
+          }
+          syncReplayControlsUI();
+        }
+        updateReplayHud(getReplayFrameAtTime(replayState.time));
+        return;
+      }
+
+      // Update particles & afterimages even during hitstop/victory
+      particles.forEach(pt => {
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vx *= 0.96;
+        pt.vy *= 0.96;
+        pt.life -= dt;
+      });
+      particles = particles.filter(pt => pt.life > 0);
+
+      afterimages.forEach(a => a.alpha -= dt * 1.4);
+      afterimages = afterimages.filter(a => a.alpha > 0);
+
+      shakePower = Math.max(0, shakePower - dt * 28);
+
+      if (gameState === 'countdown') {
+        countdownTimer -= dt;
+        if (countdownTimer <= 0) {
+          gameState = 'playing';
+        }
+        recordMatchFrame();
+        updateHud();
+        return;
+      }
+
+      if (gameState !== 'playing') return;
+
+      matchTime += dt;
+
+      if (hitstopTimer > 0) {
+        hitstopTimer -= dt;
+        recordMatchFrame();
+        return;
+      }
+
+      // Update players
+      players.forEach(p => {
+        if (!p.alive) return;
+        p.attackTimer = Math.max(0, p.attackTimer - dt);
+        p.attackCooldown = Math.max(0, p.attackCooldown - dt);
+        const prevSkillCd = p.skillCooldown;
+        p.skillCooldown = Math.max(0, p.skillCooldown - dt);
+
+        // AI skill cooldown trigger timer: waits (50 / max(Lv, 1)) seconds after CD ends
+        if (p.control === 'ai' && p.skillCooldown === 0) {
+          if (prevSkillCd > 0) p.aiSkillWait = 50 / Math.max(p.aiLevel, 1);
+          p.aiSkillWait -= dt;
+          if (p.aiSkillWait <= 0) {
+            triggerSkill(p);
+            p.aiSkillWait = 50 / Math.max(p.aiLevel, 1);
+          }
+        }
+
+        let ix = 0, iy = 0;
+        if (p.control === 'human1') {
+          if (keys[keybinds.p1.up]) iy -= 1;
+          if (keys[keybinds.p1.down]) iy += 1;
+          if (keys[keybinds.p1.left]) ix -= 1;
+          if (keys[keybinds.p1.right]) ix += 1;
+        } else if (p.control === 'human2') {
+          if (keys[keybinds.p2.up]) iy -= 1;
+          if (keys[keybinds.p2.down]) iy += 1;
+          if (keys[keybinds.p2.left]) ix -= 1;
+          if (keys[keybinds.p2.right]) ix += 1;
+        } else {
+          const steer = computeAiSteering(p, dt);
+          ix = steer.x;
+          iy = steer.y;
+        }
+
+        const len = Math.hypot(ix, iy);
+        if (len > 0) {
+          ix /= len;
+          iy /= len;
+          p.facingX = ix;
+          p.facingY = iy;
+          // 0.7s acceleration from standstill to MAX_SPEED
+          p.vx += ix * ACCEL_RATE * dt;
+          p.vy += iy * ACCEL_RATE * dt;
+          const spd = Math.hypot(p.vx, p.vy);
+          if (spd > MAX_SPEED) {
+            p.vx = (p.vx / spd) * MAX_SPEED;
+            p.vy = (p.vy / spd) * MAX_SPEED;
+          }
+        } else {
+          // Smooth drift deceleration matching inertia feel
+          const decel = ACCEL_RATE * 1.15 * dt;
+          const spd = Math.hypot(p.vx, p.vy);
+          if (spd <= decel) {
+            p.vx = 0;
+            p.vy = 0;
+          } else {
+            p.vx -= (p.vx / spd) * decel;
+            p.vy -= (p.vy / spd) * decel;
+          }
+        }
+
+        p.x = clamp(p.x + p.vx * dt, arena.x + p.radius, arena.x + arena.w - p.radius);
+        p.y = clamp(p.y + p.vy * dt, arena.y + p.radius, arena.y + arena.h - p.radius);
+      });
+
+      // Gentle player-to-player circle separation
+      for (let i = 0; i < players.length; i++) {
+        for (let j = i + 1; j < players.length; j++) {
+          const a = players[i], b = players[j];
+          if (!a.alive || !b.alive) continue;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy);
+          const minDist = a.radius + b.radius;
+          if (dist > 0 && dist < minDist) {
+            const push = (minDist - dist) * 0.5;
+            const nx = dx / dist, ny = dy / dist;
+            a.x -= nx * push; a.y -= ny * push;
+            b.x += nx * push; b.y += ny * push;
+          }
+        }
+      }
+
+      // Update Orb
+      updateOrb(dt);
+      recordMatchFrame();
+      updateHud();
+    }
+
+    function computeAiSteering(p, dt) {
+      if (!orb) return { x: 0, y: 0 };
+      const isTargeted = players[orb.targetId] === p;
+      const dx = orb.x - p.x;
+      const dy = orb.y - p.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      const dirX = dx / dist;
+      const dirY = dy / dist;
+
+      p.aiStrafeTimer -= dt;
+      if (p.aiStrafeTimer <= 0) {
+        p.aiStrafeDir = Math.random() < 0.5 ? -1 : 1;
+        p.aiStrafeTimer = 0.8 + Math.random() * 1.4;
+      }
+
+      // Fake early swing check if rolled fail
+      if (p.aiFakeSwingTimer > 0) {
+        p.aiFakeSwingTimer -= dt;
+        if (p.aiFakeSwingTimer <= 0 && p.attackCooldown <= 0) {
+          triggerAttack(p);
+        }
+      }
+
+      // AI Parry Logic: roll ONCE strictly when the orb enters the attack ring
+      // Success chance = min(Lv + 40, 97)%
+      const ringOuter = ATTACK_OUTER_RADIUS + orb.radius;
+      if (isTargeted && dist <= ringOuter) {
+        if (!p.aiParryRolled && p.attackCooldown <= 0) {
+          p.aiParryRolled = true;
+          const chance = Math.min(p.aiLevel + 40, 97) / 100;
+          if (Math.random() < chance) {
+            triggerAttack(p);
+          }
+        }
+      } else {
+        p.aiParryRolled = false;
+      }
+
+      // Movement steering when chased by orb:
+      // If attackCooldown > 0, move AWAY from orb.
+      // If attackCooldown <= 0, move TOWARD orb to parry it.
+      if (isTargeted) {
+        if (p.attackCooldown > 0) {
+          return { x: -dirX, y: -dirY };
+        }
+        return { x: dirX, y: dirY };
+      } else {
+        // Gently circle toward center-ish safe zone keeping spacing
+        const cx = arena.x + arena.w / 2;
+        const cy = arena.y + arena.h / 2;
+        const toCx = (cx - p.x) / (arena.w * 0.5);
+        const toCy = (cy - p.y) / (arena.h * 0.5);
+        return { x: toCx * 0.5 + (-dirY) * p.aiStrafeDir * 0.4, y: toCy * 0.5 + dirX * p.aiStrafeDir * 0.4 };
+      }
+    }
+
+    function updateOrb(dt) {
+      if (!orb) return;
+
+      // 2-second center respawn pause after eliminating a player
+      if (orb.respawnPause > 0) {
+        orb.respawnPause = Math.max(0, orb.respawnPause - dt);
+        return;
+      }
+
+      let target = players[orb.targetId];
+      if (!target || !target.alive) {
+        const alive = players.filter(p => p.alive);
+        if (alive.length === 0) return;
+        target = alive[Math.floor(Math.random() * alive.length)];
+        orb.targetId = players.indexOf(target);
+      }
+
+      // Magnet Ball 1-second reversal
+      if (orb.magnetActive) {
+        orb.magnetTimer -= dt;
+        if (orb.magnetTimer <= 0) {
+          orb.magnetActive = false;
+          const oppPool = players.filter(p => p.alive && p.team !== orb.magnetOwnerTeam);
+          if (oppPool.length > 0) {
+            const newTarget = oppPool[Math.floor(Math.random() * oppPool.length)];
+            orb.targetId = players.indexOf(newTarget);
+            orb.lastHitterTeam = null; // Reset so the new target can parry cleanly
+            target = newTarget;
+            spawnParticles(orb.x, orb.y, '#facc15', 18, 280);
+            playMagnetReverseSound();
+            shakePower = Math.max(shakePower, 6);
+          }
+        }
+      }
+
+      // Lag cycle timer (0.2s visible every 0.5s)
+      if (orb.lagActive) {
+        orb.lagTimer = (orb.lagTimer + dt) % 0.5;
+      }
+
+      // Move homing orb straight toward current target
+      const dx = target.x - orb.x;
+      const dy = target.y - orb.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      orb.vx = (dx / dist) * orb.speed;
+      orb.vy = (dy / dist) * orb.speed;
+      orb.x += orb.vx * dt;
+      orb.y += orb.vy * dt;
+
+      // Clamp inside arena slightly
+      orb.x = clamp(orb.x, arena.x + orb.radius, arena.x + arena.w - orb.radius);
+      orb.y = clamp(orb.y, arena.y + orb.radius, arena.y + arena.h - orb.radius);
+
+      // 1) Check active 360 ring attacks (independent of shrunk body radius: inner 22px, outer 44px)
+      for (const p of players) {
+        if (!p.alive || p.attackTimer <= 0) continue;
+        // Don't double-hit same team consecutively unless needed
+        const d = Math.hypot(orb.x - p.x, orb.y - p.y);
+        const outerR = ATTACK_OUTER_RADIUS + orb.radius;
+        if (d <= outerR && orb.lastHitterTeam !== p.team) {
+          deflectOrb(p);
+          return;
+        }
+      }
+
+      // 2) Check direct body collision (elimination)
+      for (const p of players) {
+        if (!p.alive) continue;
+        // Only eliminate the targeted player (or very close overlap with enemy)
+        if (players[orb.targetId] !== p) continue;
+        const d = Math.hypot(orb.x - p.x, orb.y - p.y);
+        if (d <= p.radius + orb.radius - 2) {
+          eliminatePlayer(p);
+          return;
+        }
+      }
+    }
+
+    function deflectOrb(hitter) {
+      hitter.attackTimer = 0; // Consume this swing so one attack can only hit the orb once
+      orb.lastHitterTeam = hitter.team;
+      orb.speed *= 1.05; // NO speed cap!
+      orb.mult *= 1.05;
+      totalHits += 1;
+      maxSpeedMult = Math.max(maxSpeedMult, orb.mult);
+
+      // If opponent had Lag active, hitting the orb ends it!
+      if (orb.lagActive) {
+        orb.lagActive = false;
+        orb.lagTimer = 0;
+      }
+
+      // If hitter armed Lag skill, activate it now
+      if (hitter.lagArmed) {
+        hitter.lagArmed = false;
+        orb.lagActive = true;
+        orb.lagTimer = 0;
+        playLagSound();
+      }
+
+      // Pick random alive opponent
+      const oppPool = players.filter(p => p.alive && p.team !== hitter.team);
+      if (oppPool.length > 0) {
+        const nextTarget = oppPool[Math.floor(Math.random() * oppPool.length)];
+        orb.targetId = players.indexOf(nextTarget);
+
+        // Check if any opponent on the opposing team has Magnet Ball armed
+        const magnetHolder = oppPool.find(p => p.magnetArmed);
+        if (magnetHolder) {
+          magnetHolder.magnetArmed = false;
+          orb.magnetActive = true;
+          orb.magnetOwnerTeam = magnetHolder.team;
+          orb.magnetTimer = 1.0; // chases my team for 1s then reverses
+        }
+      }
+
+      // Reset AI parry roll for the next volley
+      players.forEach(p => p.aiParryRolled = false);
+
+      spawnParticles(orb.x, orb.y, hitter.team === 'blue' ? '#38bdf8' : '#fb7185', 14, 240);
+      playParrySound(orb.mult);
+      hitstopTimer = Math.min(0.055, 0.018 + orb.mult * 0.004);
+      shakePower = Math.min(11, 2.5 + orb.mult * 0.9);
+    }
+
+    function eliminatePlayer(victim) {
+      victim.alive = false;
+      spawnParticles(victim.x, victim.y, victim.team === 'blue' ? '#38bdf8' : '#fb7185', 28, 320);
+      playElimSound();
+      shakePower = 12;
+
+      const blueAlive = players.filter(p => p.team === 'blue' && p.alive).length;
+      const redAlive = players.filter(p => p.team === 'red' && p.alive).length;
+
+      if (blueAlive === 0 || redAlive === 0) {
+        endMatch(blueAlive > 0 ? 'blue' : 'red');
+      } else {
+        // Respawn orb at center, pause 2 seconds before chasing next target
+        spawnOrb(2.0);
+      }
+    }
+
+    function endMatch(winnerTeam) {
+      gameState = 'victory';
+      finalizeMatchRecording();
+      playVictorySound();
+      const title = document.getElementById('victoryTitle');
+      if (winnerTeam === 'blue') {
+        title.textContent = t('blueWins');
+        title.className = "title-font text-4xl font-bold mb-2 text-sky-400";
+      } else {
+        title.textContent = t('redWins');
+        title.className = "title-font text-4xl font-bold mb-2 text-rose-400";
+      }
+      const stats = t('victoryStats')
+        .replace('{speed}', maxSpeedMult.toFixed(2))
+        .replace('{hits}', totalHits);
+      document.getElementById('victoryStats').textContent = stats;
+      const replayBtn = document.getElementById('btnWatchReplay');
+      if (replayBtn) {
+        replayBtn.classList.toggle('hidden', !savedReplay || !savedReplay.frames || savedReplay.frames.length === 0);
+      }
+      document.getElementById('victoryScreen').classList.remove('hidden');
+    }
+
+    function updateHud() {
+      const blueAlive = players.filter(p => p.team === 'blue' && p.alive).length;
+      const redAlive = players.filter(p => p.team === 'red' && p.alive).length;
+      document.getElementById('hudBlueAlive').textContent = blueAlive;
+      document.getElementById('hudRedAlive').textContent = redAlive;
+      document.getElementById('hudSpeed').textContent = `${orb ? orb.mult.toFixed(2) : '1.00'}x`;
+      document.getElementById('hudHits').textContent = totalHits;
+
+      // Status pills
+      const statusEl = document.getElementById('hudSkillStatus');
+      const pills = [];
+      if (orb && orb.lagActive) pills.push(`<span class="text-purple-300">${t('lagActive')}</span>`);
+      if (players.some(p => p.alive && p.magnetArmed)) pills.push(`<span class="text-amber-300">${t('magnetArmed')}</span>`);
+      if (players.some(p => p.alive && p.lagArmed)) pills.push(`<span class="text-fuchsia-300">${t('lagArmed')}</span>`);
+      if (pills.length > 0) {
+        statusEl.classList.remove('hidden');
+        statusEl.innerHTML = pills.join('<span class="text-slate-600">·</span>');
+      } else {
+        statusEl.classList.add('hidden');
+      }
+
+      // Bottom skill badges
+      const p1 = players.find(p => p.control === 'human1');
+      if (p1) {
+        const p1AtkKey = formatKeyCode(keybinds.p1.attack);
+        const p1SkillKey = formatKeyCode(keybinds.p1.skill);
+        document.getElementById('p1SkillName').textContent = localizedSkillName(p1.skill);
+        document.getElementById('p1SkillCd').textContent = p1.skillCooldown > 0
+          ? `${p1SkillKey} · ${p1.skillCooldown.toFixed(1)}s`
+          : `${p1SkillKey} · ${t('ready')}`;
+        document.getElementById('p1AtkCd').textContent = p1.attackCooldown > 0
+          ? `${p1AtkKey} · ${p1.attackCooldown.toFixed(1)}s`
+          : `${p1AtkKey} · ${t('ready')}`;
+      }
+      const p2 = players.find(p => p.control === 'human2');
+      if (p2) {
+        const p2AtkKey = formatKeyCode(keybinds.p2.attack);
+        const p2SkillKey = formatKeyCode(keybinds.p2.skill);
+        document.getElementById('p2SkillName').textContent = localizedSkillName(p2.skill);
+        document.getElementById('p2SkillCd').textContent = p2.skillCooldown > 0
+          ? `${p2SkillKey} · ${p2.skillCooldown.toFixed(1)}s`
+          : `${p2SkillKey} · ${t('ready')}`;
+        document.getElementById('p2AtkCd').textContent = p2.attackCooldown > 0
+          ? `${p2AtkKey} · ${p2.attackCooldown.toFixed(1)}s`
+          : `${p2AtkKey} · ${t('ready')}`;
+      }
+    }
+
+    // =========================================================================
+    // 6. RENDERING
+    // =========================================================================
+    function getOrbColor() {
+      if (!orb) return '#f8fafc';
+      const target = players[orb.targetId];
+      if (!target) return '#f8fafc';
+      if (gameMode === 'ai') {
+        // Green when chasing the human player, White otherwise
+        return target.isMainPlayer ? '#22c55e' : '#f8fafc';
+      } else {
+        // 2P mode: opposing team's color relative to who it is chasing
+        return target.team === 'blue' ? '#ef4444' : '#3b82f6';
+      }
+    }
+
+    function render() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      if (gameState === 'replay') {
+        renderReplay(w, h);
+        return;
+      }
+
+      ctx.save();
+      if (shakePower > 0.2) {
+        ctx.translate((Math.random() - 0.5) * shakePower, (Math.random() - 0.5) * shakePower);
+      }
+
+      // Draw pure rectangular arena
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(arena.x, arena.y, arena.w, arena.h, 18);
+      ctx.fill();
+
+      // Subtle arena grid
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+      ctx.lineWidth = 1;
+      const gridStep = 48;
+      for (let gx = arena.x + gridStep; gx < arena.x + arena.w; gx += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(gx, arena.y);
+        ctx.lineTo(gx, arena.y + arena.h);
+        ctx.stroke();
+      }
+      for (let gy = arena.y + gridStep; gy < arena.y + arena.h; gy += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(arena.x, gy);
+        ctx.lineTo(arena.x + arena.w, gy);
+        ctx.stroke();
+      }
+
+      // Arena neon border
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(arena.x, arena.y, arena.w, arena.h, 18);
+      ctx.stroke();
+
+      // Draw Dash afterimages
+      afterimages.forEach(a => {
+        ctx.globalAlpha = Math.max(0, a.alpha);
+        ctx.fillStyle = a.color;
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Draw Players
+      players.forEach(p => {
+        if (!p.alive) return;
+        const baseColor = p.team === 'blue' ? '#38bdf8' : '#fb7185';
+
+        // 360° Ring Attack (thickness = 1x BASE_RADIUS = 22px, inner 22px to outer 44px)
+        if (p.attackTimer > 0) {
+          const alpha = p.attackTimer / ATTACK_DURATION;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, (ATTACK_INNER_RADIUS + ATTACK_OUTER_RADIUS) / 2, 0, Math.PI * 2);
+          ctx.strokeStyle = p.team === 'blue'
+            ? `rgba(56, 189, 248, ${0.55 * alpha + 0.2})`
+            : `rgba(251, 113, 133, ${0.55 * alpha + 0.2})`;
+          ctx.lineWidth = BASE_RADIUS; // 1x base radius thickness (22px)
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Armed Skill Aura
+        if (p.magnetArmed || p.lagArmed) {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius + 7, 0, Math.PI * 2);
+          ctx.strokeStyle = p.magnetArmed ? '#facc15' : '#e879f9';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([5, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Attack Cooldown Ring Indicator
+        if (p.attackCooldown > 0) {
+          const frac = p.attackCooldown / ATTACK_COOLDOWN;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius + 3.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - frac));
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.55)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        // Main Player Circle
+        ctx.fillStyle = p.attackCooldown > 0 ? (p.team === 'blue' ? '#0284c7' : '#e11d48') : baseColor;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp inner highlight & facing dot
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(p.x + p.facingX * (p.radius * 0.52), p.y + p.facingY * (p.radius * 0.52), 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Compact Skill Cooldown Bar above every alive player's head
+        const maxSkillCd = skillCooldownOf(p.skill);
+        const skillReadyFrac = Math.max(0, Math.min(1, 1 - p.skillCooldown / maxSkillCd));
+        const barW = 34;
+        const barH = 4.5;
+        const barX = p.x - barW / 2;
+        const barY = p.y - p.radius - 13;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW, barH, 3);
+        ctx.fill();
+
+        if (skillReadyFrac >= 0.999) {
+          ctx.fillStyle = '#facc15';
+          ctx.shadowBlur = 6;
+          ctx.shadowColor = '#facc15';
+        } else {
+          ctx.fillStyle = p.team === 'blue' ? '#38bdf8' : '#fb7185';
+        }
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW * skillReadyFrac, barH, 3);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW, barH, 3);
+        ctx.stroke();
+
+        // Badge for human player
+        if (p.isMainPlayer) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(gameMode === '2p' ? '1P' : t('you'), p.x, barY - 5);
+        } else if (p.control === 'human2') {
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('2P', p.x, barY - 5);
+        }
+
+        // First 3 seconds: display player's own equipped skill name above head
+        if ((p.control === 'human1' || p.control === 'human2') && matchTime < 3.0) {
+          const fadeAlpha = matchTime > 2.2 ? Math.max(0, (3.0 - matchTime) / 0.8) : 1.0;
+          ctx.save();
+          ctx.globalAlpha = fadeAlpha;
+          const skillText = localizedSkillName(p.skill);
+          ctx.font = 'bold 12px Fredoka, Inter, sans-serif';
+          const tw = ctx.measureText(skillText).width;
+          const pillW = tw + 14;
+          const pillH = 20;
+          const pillX = p.x - pillW / 2;
+          const pillY = barY - 38;
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.strokeStyle = p.team === 'blue' ? '#38bdf8' : '#fb7185';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(pillX, pillY, pillW, pillH, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(skillText, p.x, pillY + pillH / 2 + 0.5);
+          ctx.restore();
+        }
+      });
+
+      // Draw Orb
+      if (orb && (gameState === 'playing' || gameState === 'countdown')) {
+        const visible = !orb.lagActive || orb.lagTimer < 0.2;
+        if (visible) {
+          const color = getOrbColor();
+
+          // Subtle countdown ring during the 2-second center respawn pause
+          if (orb.respawnPause > 0) {
+            const frac = orb.respawnPause / 2.0;
+            ctx.beginPath();
+            ctx.arc(orb.x, orb.y, orb.radius + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+            ctx.strokeStyle = 'rgba(248, 250, 252, 0.75)';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+          }
+
+          ctx.shadowBlur = 18;
+          ctx.shadowColor = color;
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(orb.x, orb.y, orb.radius, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+      }
+
+      // Draw Particles
+      particles.forEach(pt => {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x - pt.size / 2, pt.y - pt.size / 2, pt.size, pt.size);
+      });
+      ctx.globalAlpha = 1;
+
+      // Countdown Overlay
+      if (gameState === 'countdown') {
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
+        ctx.font = 'bold 56px Fredoka, Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const txt = countdownTimer > 0.25 ? Math.ceil(countdownTimer).toString() : 'GO!';
+        ctx.fillText(txt, arena.x + arena.w / 2, arena.y + arena.h / 2 - 48);
+      }
+
+      ctx.restore();
+    }
+
+    function renderReplay(w, h) {
+      const frame = getReplayFrameAtTime(replayState.time);
+      if (!frame) return;
+
+      const rArena = {
+        x: frame.arenaNorm.x * w,
+        y: frame.arenaNorm.y * h,
+        w: frame.arenaNorm.w * w,
+        h: frame.arenaNorm.h * h
+      };
+
+      ctx.save();
+      if (frame.shake > 0.2) {
+        ctx.translate((Math.random() - 0.5) * frame.shake, (Math.random() - 0.5) * frame.shake);
+      }
+
+      // Rectangular arena
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.roundRect(rArena.x, rArena.y, rArena.w, rArena.h, 18);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
+      ctx.lineWidth = 1;
+      const gridStep = 48;
+      for (let gx = rArena.x + gridStep; gx < rArena.x + rArena.w; gx += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(gx, rArena.y);
+        ctx.lineTo(gx, rArena.y + rArena.h);
+        ctx.stroke();
+      }
+      for (let gy = rArena.y + gridStep; gy < rArena.y + rArena.h; gy += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(rArena.x, gy);
+        ctx.lineTo(rArena.x + rArena.w, gy);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(rArena.x, rArena.y, rArena.w, rArena.h, 18);
+      ctx.stroke();
+
+      // Draw recorded movement trails up to current replay time
+      if (savedReplay && Array.isArray(savedReplay.movementLog)) {
+        savedReplay.movementLog.forEach(track => {
+          if (!track || !Array.isArray(track.points) || track.points.length < 2) return;
+          const visiblePts = track.points.filter(pt => pt.time <= replayState.time && pt.alive);
+          if (visiblePts.length < 2) return;
+          ctx.save();
+          ctx.beginPath();
+          visiblePts.forEach((pt, i) => {
+            const px = pt.x * w;
+            const py = pt.y * h;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          });
+          ctx.strokeStyle = track.team === 'blue' ? 'rgba(56, 189, 248, 0.28)' : 'rgba(251, 113, 133, 0.28)';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      if (savedReplay && Array.isArray(savedReplay.orbPath) && savedReplay.orbPath.length > 1) {
+        const orbPts = savedReplay.orbPath.filter(pt => pt.time <= replayState.time);
+        if (orbPts.length > 1) {
+          ctx.save();
+          ctx.beginPath();
+          orbPts.forEach((pt, i) => {
+            const ox = pt.x * w;
+            const oy = pt.y * h;
+            if (i === 0) ctx.moveTo(ox, oy);
+            else ctx.lineTo(ox, oy);
+          });
+          ctx.strokeStyle = 'rgba(250, 204, 21, 0.25)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Afterimages
+      (frame.afterimages || []).forEach(a => {
+        ctx.globalAlpha = Math.max(0, a.alpha);
+        ctx.fillStyle = a.color;
+        ctx.beginPath();
+        ctx.arc(a.x * w, a.y * h, a.radius, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Players
+      (frame.players || []).forEach(p => {
+        if (!p.alive) return;
+        const px = p.x * w;
+        const py = p.y * h;
+        const baseColor = p.team === 'blue' ? '#38bdf8' : '#fb7185';
+
+        if (p.attackTimer > 0) {
+          const alpha = p.attackTimer / ATTACK_DURATION;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(px, py, (ATTACK_INNER_RADIUS + ATTACK_OUTER_RADIUS) / 2, 0, Math.PI * 2);
+          ctx.strokeStyle = p.team === 'blue'
+            ? `rgba(56, 189, 248, ${0.55 * alpha + 0.2})`
+            : `rgba(251, 113, 133, ${0.55 * alpha + 0.2})`;
+          ctx.lineWidth = BASE_RADIUS;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (p.magnetArmed || p.lagArmed) {
+          ctx.beginPath();
+          ctx.arc(px, py, p.radius + 7, 0, Math.PI * 2);
+          ctx.strokeStyle = p.magnetArmed ? '#facc15' : '#e879f9';
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([5, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        if (p.attackCooldown > 0) {
+          const frac = p.attackCooldown / ATTACK_COOLDOWN;
+          ctx.beginPath();
+          ctx.arc(px, py, p.radius + 3.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - frac));
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.55)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        ctx.fillStyle = p.attackCooldown > 0 ? (p.team === 'blue' ? '#0284c7' : '#e11d48') : baseColor;
+        ctx.beginPath();
+        ctx.arc(px, py, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(px + p.facingX * (p.radius * 0.52), py + p.facingY * (p.radius * 0.52), 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Skill cooldown bar above head
+        const maxSkillCd = p.maxSkillCooldown || skillCooldownOf(p.skill);
+        const skillReadyFrac = Math.max(0, Math.min(1, 1 - p.skillCooldown / maxSkillCd));
+        const barW = 34;
+        const barH = 4.5;
+        const barX = px - barW / 2;
+        const barY = py - p.radius - 13;
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW, barH, 3);
+        ctx.fill();
+
+        if (skillReadyFrac >= 0.999) {
+          ctx.fillStyle = '#facc15';
+          ctx.shadowBlur = 6;
+          ctx.shadowColor = '#facc15';
+        } else {
+          ctx.fillStyle = p.team === 'blue' ? '#38bdf8' : '#fb7185';
+        }
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW * skillReadyFrac, barH, 3);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW, barH, 3);
+        ctx.stroke();
+
+        if (p.isMainPlayer) {
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(gameMode === '2p' ? '1P' : t('you'), px, barY - 5);
+        } else if (p.control === 'human2') {
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('2P', px, barY - 5);
+        }
+
+        // First 3 seconds label
+        if (p.isHuman && frame.time < 3.0) {
+          const fadeAlpha = frame.time > 2.2 ? Math.max(0, (3.0 - frame.time) / 0.8) : 1.0;
+          ctx.save();
+          ctx.globalAlpha = fadeAlpha;
+          const skillText = localizedSkillName(p.skill);
+          ctx.font = 'bold 12px Fredoka, Inter, sans-serif';
+          const tw = ctx.measureText(skillText).width;
+          const pillW = tw + 14;
+          const pillH = 20;
+          const pillX = px - pillW / 2;
+          const pillY = barY - 38;
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.strokeStyle = p.team === 'blue' ? '#38bdf8' : '#fb7185';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(pillX, pillY, pillW, pillH, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(skillText, px, pillY + pillH / 2 + 0.5);
+          ctx.restore();
+        }
+      });
+
+      // Orb
+      if (frame.orb && frame.orb.visible) {
+        const ox = frame.orb.x * w;
+        const oy = frame.orb.y * h;
+        const color = frame.orb.color || '#f8fafc';
+
+        if (frame.orb.respawnPause > 0) {
+          const frac = frame.orb.respawnPause / 2.0;
+          ctx.beginPath();
+          ctx.arc(ox, oy, frame.orb.radius + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.75)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = color;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.arc(ox, oy, frame.orb.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      // Particles
+      (frame.particles || []).forEach(pt => {
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.fillRect(pt.x * w - pt.size / 2, pt.y * h - pt.size / 2, pt.size, pt.size);
+      });
+      ctx.globalAlpha = 1;
+
+      ctx.restore();
+    }
+
+    // Boot
+    loadSettings();
+    applyTranslations();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>
