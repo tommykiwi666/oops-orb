@@ -159,7 +159,7 @@
       <!-- Title -->
       <div class="text-center mb-4 sm:mb-6">
         <p id="homeControlsBanner" class="px-4 py-2 rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-100 text-xs leading-relaxed mb-3 max-w-2xl text-center">
-          Player 1 uses WASD to move, E to attack, and Q to activate skills, while Player 2 uses IJKL to move, U to attack, and O to activate skills; 2 Player mode keeps the entire original map fixed, while AI mode auto-fits everyone inside the frame and lets you gently zoom with the mouse wheel around the camera center.
+          Player 1 uses WASD to move, E to attack, and Q to activate skills, while Player 2 uses IJKL to move, U to attack, and O to activate skills; use the scroll wheel to zoom, and while zoomed in the camera center smoothly follows the cursor over 1s.
         </p>
         <h1 class="title-font text-5xl sm:text-7xl font-bold tracking-tight text-white drop-shadow-[0_6px_25px_rgba(56,189,248,0.45)]">
           Oops! <span class="text-sky-400">Orb!</span>
@@ -205,9 +205,7 @@
           </div>
         </div>
 
-        <!-- Skill description quick hint -->
         <div class="text-[11px] text-slate-300 bg-slate-900/60 border border-slate-800 rounded-xl px-3 py-2 mb-3 break-words" id="aiSkillDesc"></div>
-        <!-- Team AI Levels container -->
         <div class="max-h-36 sm:max-h-44 overflow-y-auto nice-scroll pr-1 mb-4">
           <div class="text-xs font-extrabold text-amber-300 mb-2" data-i18n="teamAiLevelsTitle">Team AI Levels (0–100)</div>
           <div id="teamAiLevelsList" class="space-y-2"></div>
@@ -370,10 +368,34 @@
     // =========================================================================
     const UPDATE_HISTORY_ENTRIES = [
       {
-        tagEn: "Latest · Wheel Zoom & 0.5s Cursor Follow",
-        tagZh: "最新更新 · 滾輪縮放與放大時 0.5 秒跟隨鼠標",
-        descEn: "Kept mouse wheel zoom and added smooth 0.5-second camera center tracking toward your cursor while zoomed in.",
-        descZh: "保留滑鼠滾輪縮放，並在放大時讓鏡頭中心在約 0.5 秒內平滑跟隨滑鼠游標位置。"
+        tagEn: "Latest · 100° Orb-Facing Attack Arc",
+        tagZh: "最新更新 · 面向球 100° 攻擊動畫",
+        descEn: "Changed the attack ring animation to display only a 100-degree arc facing the orb, while keeping replay finish slow-motion at 0.2x for the final 0.5s.",
+        descZh: "將攻擊動畫改為只顯示面向球的 100° 扇形弧，並維持回放最後 0.5 秒以 0.2x 慢動作播放。"
+      },
+      {
+        tagEn: "0.2x Replay Finish (Final 0.5s)",
+        tagZh: "回放最後 0.5 秒 0.2x 慢動作",
+        descEn: "Changed the automatic replay slow-motion finish to play at 0.2x speed during the final 0.5 seconds.",
+        descZh: "將回放結尾的自動慢動作調整為最後 0.5 秒以 0.2x 速度播放。"
+      },
+      {
+        tagEn: "Swept Parry Detection in Attack Range",
+        tagZh: "攻擊範圍掃掠判定防漏球",
+        descEn: "Improved instant attack parry detection using the orb's per-frame movement segment so fast orbs inside the attack ring aren't missed.",
+        descZh: "改進攻擊瞬間的反彈判定，以球體本幀移動線段與攻擊圈的最短距離檢查，避免球速快時在範圍內卻漏打。"
+      },
+      {
+        tagEn: "No White Ring & (Lv+25)% AI Hit Chance",
+        tagZh: "追玩家為綠、非追玩家為白，雙人模式維持紅藍",
+        descEn: "Restored orb color rules: green when chasing a human player and white otherwise, while 2 Player mode uses Red/Blue team colors.",
+        descZh: "修正球體顏色規則：追向玩家時為綠色、不是追向玩家時為白色，雙人模式則顯示紅藍隊伍顏色。"
+      },
+      {
+        tagEn: "Instant Attack Parry Window",
+        tagZh: "AI 冷卻走位與 0.5 秒滑鼠平滑拖曳",
+        descEn: "Kept mouse wheel zoom and added smooth 1-second camera center tracking toward your cursor while zoomed in.",
+        descZh: "保留滑鼠滾輪縮放，並在放大時讓鏡頭中心於 1 秒內平滑跟隨滑鼠游標位置。"
       },
       {
         tagEn: "Full Arena View & Zoom Removed",
@@ -388,40 +410,10 @@
         descZh: "加入 1 秒平滑縮放過渡，並以場地中央為支點盡量放大，同時將你的角色、球以及距離你最近的 5 名隊友與對手保持在畫面中央 70% 範圍內。"
       },
       {
-        tagEn: "Arena-Centered Zoom Framing",
-        tagZh: "場地中央固定縮放與最近5人框選",
-        descEn: "Multiplied Zig-Zag perpendicular weave amplitude by 5x and oscillation frequency by 2x for sharper evasive zig-zag trajectories.",
-        descZh: "將 Zig-Zag 之字形技能的垂直晃動幅度放大 5 倍、晃動頻率提升 2 倍，讓球體蛇行軌跡更明顯且更具干擾性。"
-      },
-      {
-        tagEn: "Arena Boundary Alignment & 2P Full Map",
-        tagZh: "自動調整比例",
-        descEn: "Removed manual mouse wheel zoom and camera focus toggling; the arena camera now automatically fits the scale so all players and the orb stay inside the viewport frame.",
-        descZh: "移除滑鼠滾輪手動縮放與切換鏡頭中心功能，改為場地內自動調整比例，確保所有玩家與球都完整保持在視窗框內。"
-      },
-      {
         tagEn: "Zig-Zag Skill & Setup UI Fix",
         tagZh: "新增 Zig-Zag 技能與設定面板排版修正",
         descEn: "Fixed text overflow in Play with AI and 2 Player setup panels, and added the Zig-Zag skill (10s CD): next hit makes the orb weave perpendicularly back and forth until parried again.",
         descZh: "修正對戰 AI 與雙人對戰設定面板文字超出外框的問題，並新增 Zig-Zag 之字形技能（冷卻 10 秒）：下次擊球後球會往移動方向的垂直方向來回移動，直到再次被反彈。"
-      },
-      {
-        tagEn: "Controls & Update History",
-        tagZh: "操作說明與更新紀錄",
-        descEn: "In AI matches, left-clicking toggles camera focus between your player and the orb while preserving your current zoom level.",
-        descZh: "AI 對戰時點擊滑鼠左鍵可在「以玩家為中心」與「以球為中心」之間切換，並完整保留目前縮放比例。"
-      },
-      {
-        tagEn: "2–100 Teams, Scaled World & Unlimited Zoom",
-        tagZh: "2–100 隊亂鬥、等比放大地圖與無限制滾輪縮放",
-        descEn: "Expanded AI team count to 2–100 (capped at 1 player per team above 8 teams), scaled world size by (total players / 4) inside the fixed arena box with scaled entities, and enabled unlimited mouse wheel zoom centered on your focus.",
-        descZh: "隊伍數支援 2～100 隊（超過 8 隊時每隊限 1 人）；地圖邏輯區域等比例放大 (總人數/4) 倍且網頁外框不變、場上物件等比縮小；滑鼠滾輪可無限制縮放並保留焦點中心。"
-      },
-      {
-        tagEn: "Multi-Team Brawl (1–8 Teams) & Team AI Levels",
-        tagZh: "多隊伍亂鬥（1–8 隊）與各隊整隊 AI 等級",
-        descEn: "Added team count (1–8), restricted players per team to 1–3, and added a per-team AI level input for each team.",
-        descZh: "支援多隊伍亂鬥設定、每隊人數限定 1～3 人，並為每個隊伍提供獨立的整隊 AI 等級輸入欄。"
       },
       {
         tagEn: "Clone Skill (2x Fake Orb)",
@@ -434,12 +426,6 @@
         tagZh: "完整對局回放與最後 1 秒慢動作",
         descEn: "Added match recording and replay controls with 0.5x, 0.7x, 1x, 1.5x, and 2x speeds, scrubbing timeline, and automatic 0.25x slow motion during the final 1 second.",
         descZh: "新增完整對局錄製與回放功能，支援 0.5x / 0.7x / 1x / 1.5x / 2x 速度、進度條拖曳，以及最後 1 秒自動以 0.25x 慢動作播放。"
-      },
-      {
-        tagEn: "Core Gameplay, Skills & Custom Keybindings",
-        tagZh: "核心玩法、技能系統與自訂按鍵",
-        descEn: "Built Oops! Orb! with English/Traditional Chinese support, SFX volume control, customizable P1/P2 keys, 360° ring swings, uncapped 1.05x parry speed scaling, and Dash / Magnet Ball / Lag skills.",
-        descZh: "建立 Oops! Orb! 核心對戰系統，支援繁中/英文、音效音量調整、雙人自訂按鍵、360° 環形揮擊、每次反彈 ×1.05 倍速無上限，以及 Dash、Magnet Ball、Lag 等技能。"
       }
     ];
 
@@ -671,9 +657,9 @@
       const banner = document.getElementById('homeControlsBanner');
       if (banner) {
         if (currentLang === 'zh') {
-          banner.textContent = `藍隊（1P）使用 ${p1Move} 移動、${p1Atk} 攻擊、${p1Skill} 發動技能，紅隊（2P）使用 ${p2Move} 移動、${p2Atk} 攻擊、${p2Skill} 發動技能；可使用滾輪縮放，放大時鏡頭中心會在 0.5 秒內平滑跟隨鼠標。`;
+          banner.textContent = `藍隊（1P）使用 ${p1Move} 移動、${p1Atk} 攻擊、${p1Skill} 發動技能，紅隊（2P）使用 ${p2Move} 移動、${p2Atk} 攻擊、${p2Skill} 發動技能；可使用滾輪縮放，並按住滑鼠拖曳平移鏡頭（0.5 秒平滑跟隨）。`;
         } else {
-          banner.textContent = `Player 1 uses ${p1Move} to move, ${p1Atk} to attack, and ${p1Skill} to activate skills, while Player 2 uses ${p2Move} to move, ${p2Atk} to attack, and ${p2Skill} to activate skills; use the scroll wheel to zoom, and while zoomed in the camera center smoothly follows the cursor over 0.5s.`;
+          banner.textContent = `Player 1 uses ${p1Move} to move, ${p1Atk} to attack, and ${p1Skill} to activate skills, while Player 2 uses ${p2Move} to move, ${p2Atk} to attack, and ${p2Skill} to activate skills; use the scroll wheel to zoom and drag with the mouse to pan the camera smoothly over 0.5s.`;
         }
       }
       const p1Box = document.getElementById('pvpP1Controls');
@@ -933,7 +919,7 @@
       document.getElementById('mainModeButtons').classList.remove('hidden');
     }
 
-    function renderAiLevelControls(preserveOnly = false) {
+    function renderAiLevelControls() {
       const countEl = document.getElementById('aiTeamCount');
       const sizeEl = document.getElementById('aiTeamSize');
       if (!countEl || !sizeEl) return;
@@ -954,11 +940,8 @@
 
       let teamSize = Math.floor(Number(sizeEl.value));
       if (isNaN(teamSize) || teamSize < 1) teamSize = 1;
-      if (teamCount > 8) {
-        teamSize = 1;
-      } else if (teamSize > 3) {
-        teamSize = 3;
-      }
+      if (teamCount > 8) teamSize = 1;
+      else if (teamSize > 3) teamSize = 3;
       if (Number(sizeEl.value) !== teamSize) sizeEl.value = String(teamSize);
 
       while (teamApplyDefaults.length < teamCount) teamApplyDefaults.push(50);
@@ -1001,7 +984,6 @@
         }
 
         const memberControllers = [];
-
         if (aiCount > 1) {
           const applyRow = document.createElement('div');
           applyRow.className = "flex items-center gap-2 bg-slate-950/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5";
@@ -1155,15 +1137,17 @@
       speed: 1.0
     };
 
-    // viewportArena is the fixed rounded arena box on screen;
-    // worldBounds is the logical arena scaled by (totalPlayers / 4) for large AI brawls,
-    // while keeping every entity inside the arena frame without phantom walls.
     let viewportArena = { x: 40, y: 80, w: 800, h: 500 };
     let worldBounds = { x: 40, y: 80, w: 800, h: 500 };
     let worldScale = 1;
     let cameraZoom = 1.0;
-    let pointerScreen = { x: null, y: null, active: false };
+    let cameraTargetWorld = { x: null, y: null };
     let cameraAnchorWorld = { x: null, y: null };
+    let dragState = {
+      active: false,
+      lastScreenX: 0,
+      lastScreenY: 0
+    };
     let players = [];
     let orb = null;
     let fakeOrb = null;
@@ -1183,6 +1167,10 @@
       };
       const arenaCx = worldBounds.x + worldBounds.w / 2;
       const arenaCy = worldBounds.y + worldBounds.h / 2;
+      if (cameraTargetWorld.x === null || cameraTargetWorld.y === null) {
+        cameraTargetWorld.x = arenaCx;
+        cameraTargetWorld.y = arenaCy;
+      }
       if (cameraAnchorWorld.x === null || cameraAnchorWorld.y === null) {
         cameraAnchorWorld.x = arenaCx;
         cameraAnchorWorld.y = arenaCy;
@@ -1198,8 +1186,8 @@
     }
 
     function getActiveCameraTarget() {
-      if (cameraZoom > 1.001 && cameraAnchorWorld.x !== null && cameraAnchorWorld.y !== null) {
-        return { x: cameraAnchorWorld.x, y: cameraAnchorWorld.y };
+      if (cameraTargetWorld.x !== null && cameraTargetWorld.y !== null) {
+        return { x: cameraTargetWorld.x, y: cameraTargetWorld.y };
       }
       return {
         x: worldBounds.x + worldBounds.w / 2,
@@ -1208,11 +1196,11 @@
     }
 
     function getCameraTransform() {
-      const scale = Math.max(0.25, Math.min(8, cameraZoom));
+      const scale = Math.max(0.5, Math.min(5, cameraZoom));
       const arenaCx = worldBounds.x + worldBounds.w / 2;
       const arenaCy = worldBounds.y + worldBounds.h / 2;
-      const focusX = (scale > 1.001 && cameraAnchorWorld.x !== null) ? cameraAnchorWorld.x : arenaCx;
-      const focusY = (scale > 1.001 && cameraAnchorWorld.y !== null) ? cameraAnchorWorld.y : arenaCy;
+      const focusX = cameraAnchorWorld.x !== null ? cameraAnchorWorld.x : arenaCx;
+      const focusY = cameraAnchorWorld.y !== null ? cameraAnchorWorld.y : arenaCy;
 
       return {
         scale,
@@ -1225,57 +1213,37 @@
     function updateCameraFollow(dt) {
       const arenaCx = worldBounds.x + worldBounds.w / 2;
       const arenaCy = worldBounds.y + worldBounds.h / 2;
+      if (cameraTargetWorld.x === null || cameraTargetWorld.y === null) {
+        cameraTargetWorld.x = arenaCx;
+        cameraTargetWorld.y = arenaCy;
+      }
       if (cameraAnchorWorld.x === null || cameraAnchorWorld.y === null) {
         cameraAnchorWorld.x = arenaCx;
         cameraAnchorWorld.y = arenaCy;
       }
 
-      let desiredX = arenaCx;
-      let desiredY = arenaCy;
-
-      if (cameraZoom > 1.001) {
-        const cam = getCameraTransform();
-        const cursorScreenX = (pointerScreen.active && pointerScreen.x !== null) ? pointerScreen.x : arenaCx;
-        const cursorScreenY = (pointerScreen.active && pointerScreen.y !== null) ? pointerScreen.y : arenaCy;
-        const worldCursorX = (cursorScreenX - cam.offsetX) / cam.scale;
-        const worldCursorY = (cursorScreenY - cam.offsetY) / cam.scale;
-
-        desiredX = clamp(worldCursorX, worldBounds.x, worldBounds.x + worldBounds.w);
-        desiredY = clamp(worldCursorY, worldBounds.y, worldBounds.y + worldBounds.h);
+      if (cameraZoom <= 1.001 && !dragState.active) {
+        cameraTargetWorld.x += (arenaCx - cameraTargetWorld.x) * (1 - Math.exp(-dt * 8.0));
+        cameraTargetWorld.y += (arenaCy - cameraTargetWorld.y) * (1 - Math.exp(-dt * 8.0));
       }
 
-      // ~0.5s smooth tracking factor
+      // ~0.5s smooth drag pan interpolation
       const alpha = 1 - Math.exp(-dt * 6.0);
-      cameraAnchorWorld.x += (desiredX - cameraAnchorWorld.x) * alpha;
-      cameraAnchorWorld.y += (desiredY - cameraAnchorWorld.y) * alpha;
+      cameraAnchorWorld.x += (cameraTargetWorld.x - cameraAnchorWorld.x) * alpha;
+      cameraAnchorWorld.y += (cameraTargetWorld.y - cameraAnchorWorld.y) * alpha;
     }
 
-    function getSelfFocusPlayer() {
-      return players.find(p => p.alive && p.control === 'human1')
-        || players.find(p => p.control === 'human1')
-        || players.find(p => p.alive)
-        || players[0]
-        || null;
-    }
-
-    function getActiveCameraTarget() {
-      const focusPlayer = getSelfFocusPlayer();
-      if (focusPlayer) {
-        return { x: focusPlayer.x, y: focusPlayer.y };
+    function getOrbColor() {
+      if (!orb) return '#f8fafc';
+      const target = players[orb.targetId];
+      if (gameMode === '2p') {
+        if (target) return getTeamInfo(target.team).hex;
+        return '#f8fafc';
       }
-      return {
-        x: worldBounds.x + worldBounds.w / 2,
-        y: worldBounds.y + worldBounds.h / 2
-      };
-    }
-
-    function getCameraTransform() {
-      return {
-        scale: 1,
-        offsetX: 0,
-        offsetY: 0,
-        count: Math.max(1, players.length)
-      };
+      if (target && (target.control === 'human1' || target.control === 'human2')) {
+        return '#22c55e';
+      }
+      return '#f8fafc';
     }
 
     const keys = {};
@@ -1303,13 +1271,9 @@
     }
 
     function getHumanMoveVector(bindSet) {
-      const right = isKeyPressed(bindSet.right) ? 1 : 0;
-      const left = isKeyPressed(bindSet.left) ? 1 : 0;
-      const down = isKeyPressed(bindSet.down) ? 1 : 0;
-      const up = isKeyPressed(bindSet.up) ? 1 : 0;
       return {
-        x: right - left,
-        y: down - up
+        x: (isKeyPressed(bindSet.right) ? 1 : 0) - (isKeyPressed(bindSet.left) ? 1 : 0),
+        y: (isKeyPressed(bindSet.down) ? 1 : 0) - (isKeyPressed(bindSet.up) ? 1 : 0)
       };
     }
 
@@ -1339,9 +1303,7 @@
       const wasDown = (code && keys[code]) || (rawKey && keys[rawKey]);
       if (code) keys[code] = true;
       if (rawKey) keys[rawKey] = true;
-      if (!wasDown) {
-        handleKeyTap(code);
-      }
+      if (!wasDown) handleKeyTap(code);
     });
     window.addEventListener('keyup', e => {
       const code = normalizeKeyEventCode(e);
@@ -1351,30 +1313,48 @@
     });
     window.addEventListener('blur', () => {
       Object.keys(keys).forEach(k => { keys[k] = false; });
-      pointerScreen.active = false;
+      dragState.active = false;
     });
     window.addEventListener('pointermove', e => {
-      pointerScreen.x = e.clientX;
-      pointerScreen.y = e.clientY;
-      pointerScreen.active = true;
+      if (!dragState.active || gameState === 'menu') return;
+      const dxScreen = e.clientX - dragState.lastScreenX;
+      const dyScreen = e.clientY - dragState.lastScreenY;
+      dragState.lastScreenX = e.clientX;
+      dragState.lastScreenY = e.clientY;
+
+      const scale = Math.max(0.5, Math.min(5, cameraZoom));
+      const arenaCx = worldBounds.x + worldBounds.w / 2;
+      const arenaCy = worldBounds.y + worldBounds.h / 2;
+      const maxOffsetX = Math.max(worldBounds.w * 0.6, Math.abs(arenaCx - worldBounds.x) * (1 + 1 / scale));
+      const maxOffsetY = Math.max(worldBounds.h * 0.6, Math.abs(arenaCy - worldBounds.y) * (1 + 1 / scale));
+
+      cameraTargetWorld.x = clamp(
+        (cameraTargetWorld.x ?? arenaCx) - dxScreen / scale,
+        arenaCx - maxOffsetX,
+        arenaCx + maxOffsetX
+      );
+      cameraTargetWorld.y = clamp(
+        (cameraTargetWorld.y ?? arenaCy) - dyScreen / scale,
+        arenaCy - maxOffsetY,
+        arenaCy + maxOffsetY
+      );
     }, { passive: true });
+    window.addEventListener('pointerup', () => {
+      dragState.active = false;
+    });
     canvas.addEventListener('pointerdown', e => {
-      pointerScreen.x = e.clientX;
-      pointerScreen.y = e.clientY;
-      pointerScreen.active = true;
+      if (gameState === 'menu') return;
+      dragState.active = true;
+      dragState.lastScreenX = e.clientX;
+      dragState.lastScreenY = e.clientY;
       canvas.focus();
     });
     canvas.addEventListener('wheel', e => {
       if (gameState === 'menu') return;
       e.preventDefault();
-      pointerScreen.x = e.clientX;
-      pointerScreen.y = e.clientY;
-      pointerScreen.active = true;
       const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
       cameraZoom = Math.max(0.5, Math.min(5.0, cameraZoom * factor));
-      if (Math.abs(cameraZoom - 1) < 0.015) {
-        cameraZoom = 1.0;
-      }
+      if (Math.abs(cameraZoom - 1) < 0.015) cameraZoom = 1.0;
     }, { passive: false });
     canvas.setAttribute('tabindex', '0');
 
@@ -1407,8 +1387,7 @@
     }
 
     function skillCooldownOf(skill) {
-      if (skill === 'Dash') return 5;
-      return 10;
+      return skill === 'Dash' ? 5 : 10;
     }
 
     function localizedSkillName(skill) {
@@ -1482,6 +1461,9 @@
       hitstopTimer = 0;
       shakePower = 0;
       cameraZoom = 1.0;
+      dragState.active = false;
+      cameraTargetWorld.x = worldBounds.x + worldBounds.w / 2;
+      cameraTargetWorld.y = worldBounds.y + worldBounds.h / 2;
       cameraAnchorWorld.x = worldBounds.x + worldBounds.w / 2;
       cameraAnchorWorld.y = worldBounds.y + worldBounds.h / 2;
 
@@ -1523,10 +1505,7 @@
             : undefined;
           const aiLv = (isHuman1 || isHuman2) ? 100 : (perMemberLv ?? teamLv);
 
-          const created = createPlayer(tc.id, control, px, py, skill, aiLv, isHuman1);
-          created.vx = 0;
-          created.vy = 0;
-          players.push(created);
+          players.push(createPlayer(tc.id, control, px, py, skill, aiLv, isHuman1));
         }
       }
 
@@ -1536,7 +1515,6 @@
 
       const vw = Math.max(1, window.innerWidth);
       const vh = Math.max(1, window.innerHeight);
-      const cam = getCameraTransform();
 
       activeRecording = {
         mode: cfg.mode,
@@ -1546,12 +1524,7 @@
           team: p.team,
           control: p.control,
           isMainPlayer: p.isMainPlayer,
-          points: [{
-            time: 0,
-            x: p.x / vw,
-            y: p.y / vh,
-            alive: p.alive
-          }]
+          points: [{ time: 0, x: p.x / vw, y: p.y / vh, alive: p.alive }]
         })),
         orbPath: orb ? [{
           time: 0,
@@ -1571,9 +1544,8 @@
       document.getElementById('bottomHud').classList.remove('hidden');
       document.getElementById('btnInGameMenu').classList.remove('hidden');
       document.getElementById('p2SkillBadge').classList.toggle('hidden', cfg.mode !== '2p');
-      setTimeout(() => {
-        if (typeof canvas.focus === 'function') canvas.focus();
-      }, 0);
+      updateHud();
+      setTimeout(() => { if (typeof canvas.focus === 'function') canvas.focus(); }, 0);
     }
 
     function getNormalizedArenaBounds() {
@@ -1602,19 +1574,9 @@
       if (Array.isArray(activeRecording.movementLog)) {
         players.forEach((p, idx) => {
           if (!activeRecording.movementLog[idx]) {
-            activeRecording.movementLog[idx] = {
-              team: p.team,
-              control: p.control,
-              isMainPlayer: p.isMainPlayer,
-              points: []
-            };
+            activeRecording.movementLog[idx] = { team: p.team, control: p.control, isMainPlayer: p.isMainPlayer, points: [] };
           }
-          activeRecording.movementLog[idx].points.push({
-            time: matchTime,
-            x: p.x / vw,
-            y: p.y / vh,
-            alive: p.alive
-          });
+          activeRecording.movementLog[idx].points.push({ time: matchTime, x: p.x / vw, y: p.y / vh, alive: p.alive });
         });
       }
       if (orb && Array.isArray(activeRecording.orbPath)) {
@@ -1630,11 +1592,7 @@
       activeRecording.frames.push({
         time: matchTime,
         arenaNorm: getNormalizedArenaBounds(),
-        cameraNorm: {
-          scale: cam.scale,
-          offsetX: cam.offsetX / vw,
-          offsetY: cam.offsetY / vh
-        },
+        cameraNorm: { scale: cam.scale, offsetX: cam.offsetX / vw, offsetY: cam.offsetY / vh },
         shake: shakePower,
         players: players.map(p => ({
           team: p.team,
@@ -1678,36 +1636,11 @@
           magnetActive: orb.magnetActive,
           respawnPause: orb.respawnPause
         } : null,
-        fakeOrb: fakeOrb ? {
-          x: fakeOrb.x / vw,
-          y: fakeOrb.y / vh,
-          radius: fakeOrb.radius,
-          ownerTeam: fakeOrb.ownerTeam
-        } : null,
-        fakeEffects: fakeEffects.map(fx => ({
-          x: fx.x / vw,
-          y: fx.y / vh,
-          radius: fx.radius,
-          alpha: fx.alpha
-        })),
+        fakeOrb: fakeOrb ? { x: fakeOrb.x / vw, y: fakeOrb.y / vh, radius: fakeOrb.radius, ownerTeam: fakeOrb.ownerTeam } : null,
+        fakeEffects: fakeEffects.map(fx => ({ x: fx.x / vw, y: fx.y / vh, radius: fx.radius, alpha: fx.alpha })),
         totalHits,
-        afterimages: afterimages.map(a => ({
-          x: a.x / vw,
-          y: a.y / vh,
-          radius: a.radius,
-          color: a.color,
-          alpha: a.alpha
-        })),
-        particles: particles.map(pt => ({
-          x: pt.x / vw,
-          y: pt.y / vh,
-          vx: pt.vx,
-          vy: pt.vy,
-          size: pt.size,
-          color: pt.color,
-          life: pt.life,
-          maxLife: pt.maxLife
-        }))
+        afterimages: afterimages.map(a => ({ x: a.x / vw, y: a.y / vh, radius: a.radius, color: a.color, alpha: a.alpha })),
+        particles: particles.map(pt => ({ x: pt.x / vw, y: pt.y / vh, vx: pt.vx, vy: pt.vy, size: pt.size, color: pt.color, life: pt.life, maxLife: pt.maxLife }))
       });
     }
 
@@ -1749,9 +1682,7 @@
     function toggleReplayPause() {
       if (gameState !== 'replay' || !savedReplay) return;
       playClickSound();
-      if (replayState.time >= savedReplay.duration && replayState.paused) {
-        replayState.time = 0;
-      }
+      if (replayState.time >= savedReplay.duration && replayState.paused) replayState.time = 0;
       replayState.paused = !replayState.paused;
       syncReplayControlsUI();
     }
@@ -1786,11 +1717,9 @@
       }
       document.querySelectorAll('.replay-spd-btn').forEach(btn => {
         const bSpd = Number(btn.getAttribute('data-speed'));
-        if (bSpd === replayState.speed) {
-          btn.className = "replay-spd-btn px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-sky-500 text-slate-950 cursor-pointer";
-        } else {
-          btn.className = "replay-spd-btn px-2 py-0.5 rounded text-[11px] font-mono font-bold text-slate-300 hover:text-white cursor-pointer";
-        }
+        btn.className = bSpd === replayState.speed
+          ? "replay-spd-btn px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-sky-500 text-slate-950 cursor-pointer"
+          : "replay-spd-btn px-2 py-0.5 rounded text-[11px] font-mono font-bold text-slate-300 hover:text-white cursor-pointer";
       });
     }
 
@@ -1814,9 +1743,7 @@
       const cur = Math.max(0, Math.min(dur, replayState.time));
       document.getElementById('replayTimeLabel').textContent = `${cur.toFixed(1)}s / ${dur.toFixed(1)}s`;
       const scrubber = document.getElementById('replayScrubber');
-      if (scrubber) {
-        scrubber.value = String(Math.round((cur / dur) * 1000));
-      }
+      if (scrubber) scrubber.value = String(Math.round((cur / dur) * 1000));
       if (frame) {
         const blueAlive = frame.players.filter(p => p.team === 'blue' && p.alive).length;
         const redAlive = frame.players.filter(p => p.team === 'red' && p.alive).length;
@@ -1845,10 +1772,7 @@
 
     function createPlayer(team, control, x, y, skill, aiLevel, isMainPlayer) {
       return {
-        team,
-        control,
-        isMainPlayer,
-        x, y,
+        team, control, isMainPlayer, x, y,
         vx: 0, vy: 0,
         facingX: team === 'blue' ? 1 : -1,
         facingY: 0,
@@ -1868,8 +1792,7 @@
         aiSkillWait: 50 / Math.max(aiLevel, 1),
         aiParryRolled: false,
         aiStrafeDir: Math.random() < 0.5 ? -1 : 1,
-        aiStrafeTimer: 1 + Math.random() * 2,
-        aiFakeSwingTimer: -1
+        aiStrafeTimer: 1 + Math.random() * 2
       };
     }
 
@@ -1881,8 +1804,7 @@
       orb = {
         x: worldBounds.x + worldBounds.w / 2,
         y: worldBounds.y + worldBounds.h / 2,
-        vx: 0,
-        vy: 0,
+        vx: 0, vy: 0,
         speed: ORB_BASE_SPEED,
         mult: 1.0,
         radius: ORB_RADIUS,
@@ -1916,7 +1838,7 @@
     function triggerAttack(p) {
       if (!p.alive || p.attackCooldown > 0) return;
       p.hasAttacked = true;
-      p.attackHitboxTimer = ATTACK_DURATION;
+      p.attackHitboxTimer = 0.0001;
       p.attackVisualTimer = ATTACK_DURATION;
       p.attackCooldown = ATTACK_COOLDOWN;
       playSwingSound();
@@ -1929,14 +1851,13 @@
         const dirLen = Math.hypot(p.facingX, p.facingY) || 1;
         const dx = p.facingX / dirLen;
         const dy = p.facingY / dirLen;
-        const steps = 8;
-        for (let s = 0; s < steps; s++) {
+        for (let s = 0; s < 8; s++) {
           afterimages.push({
-            x: p.x + dx * (dist * s / steps),
-            y: p.y + dy * (dist * s / steps),
+            x: p.x + dx * (dist * s / 8),
+            y: p.y + dy * (dist * s / 8),
             radius: p.radius,
             color: getTeamInfo(p.team).hex,
-            alpha: 0.45 * (1 - s / steps) + 0.12
+            alpha: 0.45 * (1 - s / 8) + 0.12
           });
         }
         p.x = clamp(p.x + dx * dist, worldBounds.x + p.radius, worldBounds.x + worldBounds.w - p.radius);
@@ -1984,8 +1905,55 @@
       }
     }
 
+    function updateHud() {
+      const blueAlive = players.filter(p => p.team === 'blue' && p.alive).length;
+      const redAlive = players.filter(p => p.team === 'red' && p.alive).length;
+      document.getElementById('hudBlueAlive').textContent = blueAlive;
+      document.getElementById('hudRedAlive').textContent = redAlive;
+      document.getElementById('hudSpeed').textContent = `${orb ? orb.mult.toFixed(2) : '1.00'}x`;
+      document.getElementById('hudHits').textContent = totalHits;
+
+      const p1 = players.find(p => p.control === 'human1');
+      if (p1) {
+        document.getElementById('p1SkillName').textContent = localizedSkillName(p1.skill);
+        document.getElementById('p1SkillCd').textContent = p1.skillCooldown > 0
+          ? `${formatKeyCode(keybinds.p1.skill)} · ${p1.skillCooldown.toFixed(1)}s`
+          : `${formatKeyCode(keybinds.p1.skill)} · ${t('ready')}`;
+        document.getElementById('p1AtkCd').textContent = p1.attackCooldown > 0
+          ? `${formatKeyCode(keybinds.p1.attack)} · ${p1.attackCooldown.toFixed(1)}s`
+          : `${formatKeyCode(keybinds.p1.attack)} · ${t('ready')}`;
+      }
+
+      const p2 = players.find(p => p.control === 'human2');
+      if (p2) {
+        document.getElementById('p2SkillName').textContent = localizedSkillName(p2.skill);
+        document.getElementById('p2SkillCd').textContent = p2.skillCooldown > 0
+          ? `${formatKeyCode(keybinds.p2.skill)} · ${p2.skillCooldown.toFixed(1)}s`
+          : `${formatKeyCode(keybinds.p2.skill)} · ${t('ready')}`;
+        document.getElementById('p2AtkCd').textContent = p2.attackCooldown > 0
+          ? `${formatKeyCode(keybinds.p2.attack)} · ${p2.attackCooldown.toFixed(1)}s`
+          : `${formatKeyCode(keybinds.p2.attack)} · ${t('ready')}`;
+      }
+
+      const statusEl = document.getElementById('hudSkillStatus');
+      const pills = [];
+      if (orb && orb.lagActive) pills.push(`<span class="text-purple-300">${t('lagActive')}</span>`);
+      if (fakeOrb) pills.push(`<span class="text-purple-300">${t('cloneActive')}</span>`);
+      if (players.some(p => p.alive && p.magnetArmed)) pills.push(`<span class="text-amber-300">${t('magnetArmed')}</span>`);
+      if (players.some(p => p.alive && p.lagArmed)) pills.push(`<span class="text-fuchsia-300">${t('lagArmed')}</span>`);
+      if (players.some(p => p.alive && p.cloneArmed)) pills.push(`<span class="text-purple-300">${t('cloneArmed')}</span>`);
+      if (players.some(p => p.alive && p.zigzagArmed)) pills.push(`<span class="text-teal-300">${t('zigzagArmed')}</span>`);
+      if (orb && orb.zigzagActive) pills.push(`<span class="text-teal-300">${t('zigzagActive')}</span>`);
+      if (pills.length > 0) {
+        statusEl.classList.remove('hidden');
+        statusEl.innerHTML = pills.join('<span class="text-slate-600">·</span>');
+      } else {
+        statusEl.classList.add('hidden');
+      }
+    }
+
     // =========================================================================
-    // 5. SIMULATION UPDATE
+    // 5. SIMULATION UPDATE & RENDER LOOP
     // =========================================================================
     let lastTime = performance.now();
     function loop(now) {
@@ -2000,6 +1968,352 @@
 
     function update(dt) {
       updateCameraFollow(dt);
+
+      if (gameState === 'replay') {
+        if (savedReplay && !replayState.paused) {
+          const remaining = savedReplay.duration - replayState.time;
+          const slowMo = remaining <= 0.5 && remaining > 0 ? 0.2 : 1.0;
+          replayState.time += dt * replayState.speed * slowMo;
+          if (replayState.time >= savedReplay.duration) {
+            replayState.time = savedReplay.duration;
+            replayState.paused = true;
+            syncReplayControlsUI();
+          }
+          updateReplayHud(getReplayFrameAtTime(replayState.time));
+        }
+        return;
+      }
+
+      if (gameState === 'countdown') {
+        countdownTimer -= dt;
+        if (countdownTimer <= 0) {
+          countdownTimer = 0;
+          gameState = 'playing';
+        }
+        return;
+      }
+
+      if (gameState !== 'playing') return;
+
+      if (hitstopTimer > 0) {
+        hitstopTimer -= dt;
+        return;
+      }
+
+      matchTime += dt;
+      shakePower = Math.max(0, shakePower - dt * 28);
+
+      // Update visual trails & particles
+      afterimages.forEach(a => { a.alpha -= dt * 1.9; });
+      afterimages = afterimages.filter(a => a.alpha > 0.01);
+
+      fakeEffects.forEach(fx => {
+        fx.radius += dt * 180;
+        fx.alpha -= dt * 2.4;
+      });
+      fakeEffects = fakeEffects.filter(fx => fx.alpha > 0.01);
+
+      particles.forEach(pt => {
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vx *= 0.94;
+        pt.vy *= 0.94;
+        pt.life -= dt;
+      });
+      particles = particles.filter(pt => pt.life > 0);
+
+      // Update players
+      players.forEach(p => {
+        if (!p.alive) return;
+        p.attackCooldown = Math.max(0, p.attackCooldown - dt);
+        p.attackVisualTimer = Math.max(0, p.attackVisualTimer - dt);
+        p.skillCooldown = Math.max(0, p.skillCooldown - dt);
+
+        let moveX = 0;
+        let moveY = 0;
+
+        if (p.control === 'human1') {
+          const mv = getHumanMoveVector(keybinds.p1);
+          moveX = mv.x;
+          moveY = mv.y;
+        } else if (p.control === 'human2') {
+          const mv = getHumanMoveVector(keybinds.p2);
+          moveX = mv.x;
+          moveY = mv.y;
+        } else if (p.control === 'ai' && orb) {
+          const lv = Math.max(0, Math.min(100, p.aiLevel ?? 50)) / 100;
+          const dx = orb.x - p.x;
+          const dy = orb.y - p.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const isOrbTargetingMe = players[orb.targetId] === p;
+
+          p.aiStrafeTimer -= dt;
+          if (p.aiStrafeTimer <= 0) {
+            p.aiStrafeDir = -p.aiStrafeDir;
+            p.aiStrafeTimer = 0.8 + Math.random() * 1.4;
+          }
+
+          if (isOrbTargetingMe) {
+            const perpX = (-dy / dist) * p.aiStrafeDir;
+            const perpY = (dx / dist) * p.aiStrafeDir;
+            if (p.attackCooldown > 0) {
+              // Retreat from the orb while attack cooldown is not ready
+              moveX = (-dx / dist) * 0.85 + perpX * 0.35;
+              moveY = (-dy / dist) * 0.85 + perpY * 0.35;
+            } else {
+              // Move toward the orb once attack cooldown is ready
+              moveX = (dx / dist) * 0.85 + perpX * 0.25;
+              moveY = (dy / dist) * 0.85 + perpY * 0.25;
+            }
+
+            if (dist <= ATTACK_OUTER_RADIUS + orb.radius - 4 && p.attackCooldown <= 0) {
+              if (!p.aiParryRolled) {
+                p.aiParryRolled = true;
+                const rawLv = Math.max(0, Math.min(100, p.aiLevel ?? 50));
+                const hitChancePct = rawLv + 25;
+                const hitChance = hitChancePct > 95 ? 1.0 : hitChancePct / 100;
+                if (Math.random() < hitChance) {
+                  triggerAttack(p);
+                }
+              }
+            } else if (dist > ATTACK_OUTER_RADIUS * 1.8) {
+              p.aiParryRolled = false;
+            }
+          } else {
+            p.aiParryRolled = false;
+            if (p.attackCooldown > 0) {
+              // Retreat from the orb while attack cooldown is active
+              moveX = (-dx / dist) * 0.8 + (-dy / dist) * 0;
+              moveY = -dy / dist;
+            } else {
+              // Approach the orb once attack cooldown is finished
+              moveX = dx / dist;
+              moveY = dy / dist;
+            }
+          }
+
+          p.aiSkillWait -= dt;
+          if (p.aiSkillWait <= 0 && p.skillCooldown <= 0 && lv > 0.1) {
+            if (Math.random() < 0.25 + lv * 0.5) triggerSkill(p);
+            p.aiSkillWait = (1.5 + Math.random() * 2.5) * (1.2 - lv * 0.6);
+          }
+        }
+
+        const len = Math.hypot(moveX, moveY);
+        if (len > 0.001) {
+          const nx = moveX / len;
+          const ny = moveY / len;
+          p.facingX = nx;
+          p.facingY = ny;
+          p.vx += nx * ACCEL_RATE * dt;
+          p.vy += ny * ACCEL_RATE * dt;
+        } else {
+          p.vx *= Math.pow(0.06, dt);
+          p.vy *= Math.pow(0.06, dt);
+        }
+
+        const spd = Math.hypot(p.vx, p.vy);
+        if (spd > MAX_SPEED) {
+          p.vx = (p.vx / spd) * MAX_SPEED;
+          p.vy = (p.vy / spd) * MAX_SPEED;
+        }
+
+        p.x = clamp(p.x + p.vx * dt, worldBounds.x + p.radius, worldBounds.x + worldBounds.w - p.radius);
+        p.y = clamp(p.y + p.vy * dt, worldBounds.y + p.radius, worldBounds.y + worldBounds.h - p.radius);
+      });
+
+      // Update real orb
+      if (orb) {
+        if (orb.respawnPause > 0) {
+          orb.respawnPause -= dt;
+        } else {
+          if (orb.lagActive) {
+            orb.lagTimer = (orb.lagTimer + dt) % 0.5;
+          }
+
+          let target = players[orb.targetId];
+          if (!target || !target.alive) {
+            const alive = players.filter(pl => pl.alive);
+            if (alive.length > 0) {
+              target = alive[Math.floor(Math.random() * alive.length)];
+              orb.targetId = players.indexOf(target);
+            }
+          }
+
+          if (orb.magnetActive) {
+            orb.magnetTimer -= dt;
+            if (orb.magnetTimer <= 0) {
+              orb.magnetActive = false;
+              const enemies = players.filter(pl => pl.alive && pl.team !== orb.magnetOwnerTeam);
+              if (enemies.length > 0) {
+                orb.targetId = players.indexOf(enemies[Math.floor(Math.random() * enemies.length)]);
+                target = players[orb.targetId];
+              }
+              playMagnetReverseSound();
+            }
+          }
+
+          if (target && target.alive) {
+            const dx = target.x - orb.x;
+            const dy = target.y - orb.y;
+            const dist = Math.hypot(dx, dy) || 1;
+            let dirX = dx / dist;
+            let dirY = dy / dist;
+
+            if (orb.zigzagActive) {
+              orb.zigzagPhase += dt * 16;
+              const perpX = -dirY;
+              const perpY = dirX;
+              const weave = Math.sin(orb.zigzagPhase) * 1.15;
+              dirX += perpX * weave;
+              dirY += perpY * weave;
+              const wLen = Math.hypot(dirX, dirY) || 1;
+              dirX /= wLen;
+              dirY /= wLen;
+            }
+
+            orb.vx = dirX * orb.speed;
+            orb.vy = dirY * orb.speed;
+            orb.x += orb.vx * dt;
+            orb.y += orb.vy * dt;
+
+            // Check parry ring collisions using direct distance between orb center and player center
+            let parried = false;
+            for (let i = 0; i < players.length; i++) {
+              const p = players[i];
+              if (!p.alive || p.attackHitboxTimer <= 0) continue;
+              const distToPlayer = Math.hypot(orb.x - p.x, orb.y - p.y);
+              if (distToPlayer <= ATTACK_OUTER_RADIUS + orb.radius) {
+                parried = true;
+                totalHits += 1;
+                orb.mult *= 1.05;
+                if (orb.mult > maxSpeedMult) maxSpeedMult = orb.mult;
+                orb.speed = ORB_BASE_SPEED * orb.mult;
+                orb.lastHitterTeam = p.team;
+                orb.lagActive = false;
+                orb.zigzagActive = false;
+                fakeOrb = null;
+
+                if (p.lagArmed) {
+                  p.lagArmed = false;
+                  orb.lagActive = true;
+                  orb.lagTimer = 0;
+                  playLagSound();
+                }
+                if (p.zigzagArmed) {
+                  p.zigzagArmed = false;
+                  orb.zigzagActive = true;
+                  orb.zigzagPhase = 0;
+                  playZigZagSound();
+                }
+                if (p.magnetArmed) {
+                  p.magnetArmed = false;
+                  orb.magnetActive = true;
+                  orb.magnetOwnerTeam = p.team;
+                  orb.magnetTimer = 1.0;
+                  const allies = players.filter(pl => pl.alive && pl.team === p.team);
+                  orb.targetId = players.indexOf(allies[Math.floor(Math.random() * allies.length)] || p);
+                } else {
+                  const enemies = players.filter(pl => pl.alive && pl.team !== p.team);
+                  if (enemies.length > 0) {
+                    const nextTarget = enemies[Math.floor(Math.random() * enemies.length)];
+                    orb.targetId = players.indexOf(nextTarget);
+                    if (p.cloneArmed) {
+                      p.cloneArmed = false;
+                      const altEnemies = enemies.filter(e => e !== nextTarget);
+                      const fakeTarget = altEnemies.length > 0
+                        ? altEnemies[Math.floor(Math.random() * altEnemies.length)]
+                        : nextTarget;
+                      fakeOrb = {
+                        x: orb.x,
+                        y: orb.y,
+                        radius: orb.radius,
+                        ownerTeam: p.team,
+                        targetId: players.indexOf(fakeTarget),
+                        speed: orb.speed * 2
+                      };
+                      playCloneSpawnSound();
+                    }
+                  }
+                }
+
+                playParrySound(orb.mult);
+                spawnParticles(orb.x, orb.y, getTeamInfo(p.team).hex, 14, 240);
+                shakePower = Math.min(10, 3 + orb.mult * 0.8);
+                hitstopTimer = 0.035;
+                p.attackHitboxTimer = 0;
+                break;
+              }
+            }
+
+            // Clear single-frame instant parry window after checking
+            for (let i = 0; i < players.length; i++) {
+              players[i].attackHitboxTimer = 0;
+            }
+
+            // Check direct elimination hit
+            if (!parried) {
+              const hitDist = Math.hypot(orb.x - target.x, orb.y - target.y);
+              if (hitDist <= target.radius + orb.radius) {
+                target.alive = false;
+                playElimSound();
+                spawnParticles(target.x, target.y, getTeamInfo(target.team).hex, 28, 300);
+                shakePower = 12;
+                fakeOrb = null;
+
+                const aliveTeams = new Set(players.filter(pl => pl.alive).map(pl => pl.team));
+                if (aliveTeams.size <= 1) {
+                  const winTeam = [...aliveTeams][0] || target.team;
+                  const winInfo = getTeamInfo(winTeam);
+                  gameState = 'victory';
+                  finalizeMatchRecording();
+                  playVictorySound();
+
+                  document.getElementById('victoryTitle').textContent = t('teamWins').replace(
+                    '{team}',
+                    currentLang === 'zh' ? winInfo.nameZh : winInfo.nameEn
+                  );
+                  document.getElementById('victoryTitle').style.color = winInfo.hex;
+                  document.getElementById('victoryStats').textContent = t('victoryStats')
+                    .replace('{speed}', maxSpeedMult.toFixed(2))
+                    .replace('{hits}', String(totalHits));
+                  document.getElementById('victoryScreen').classList.remove('hidden');
+                } else {
+                  spawnOrb(1.5);
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Update fake orb (Clone)
+      if (fakeOrb) {
+        const fTarget = players[fakeOrb.targetId];
+        if (!fTarget || !fTarget.alive) {
+          fakeOrb = null;
+        } else {
+          const dx = fTarget.x - fakeOrb.x;
+          const dy = fTarget.y - fakeOrb.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          fakeOrb.x += (dx / dist) * fakeOrb.speed * dt;
+          fakeOrb.y += (dy / dist) * fakeOrb.speed * dt;
+          if (dist <= fTarget.radius + fakeOrb.radius) {
+            fakeEffects.push({ x: fakeOrb.x, y: fakeOrb.y, radius: 14, alpha: 0.9 });
+            playFeintSound();
+            fakeOrb = null;
+          }
+        }
+      }
+
+      updateHud();
+      recordMatchFrame();
+    }
+
+    function render() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
 
       if (gameState === 'replay') {
         renderReplay(w, h);
@@ -2071,9 +2385,13 @@
 
         if (p.attackVisualTimer > 0) {
           const alpha = p.attackVisualTimer / ATTACK_DURATION;
+          const aimAngle = orb
+            ? Math.atan2(orb.y - p.y, orb.x - p.x)
+            : Math.atan2(p.facingY, p.facingX);
+          const halfArc = (50 * Math.PI) / 180; // 100° total arc facing the orb
           ctx.save();
           ctx.beginPath();
-          ctx.arc(p.x, p.y, (ATTACK_INNER_RADIUS + ATTACK_OUTER_RADIUS) / 2, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, (ATTACK_INNER_RADIUS + ATTACK_OUTER_RADIUS) / 2, aimAngle - halfArc, aimAngle + halfArc);
           ctx.strokeStyle = `rgba(${tInfo.rgba}, ${0.55 * alpha + 0.2})`;
           ctx.lineWidth = BASE_RADIUS;
           ctx.stroke();
@@ -2104,14 +2422,13 @@
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fill();
 
-        if (p.control === 'human1' || p.control === 'human2') {
-          ctx.save();
-          ctx.strokeStyle = '#ffffff';
-          ctx.lineWidth = 2.5;
+        if (p.attackCooldown > 0) {
+          const frac = p.attackCooldown / ATTACK_COOLDOWN;
           ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius + 4.5, 0, Math.PI * 2);
+          ctx.arc(p.x, p.y, p.radius + 7.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - frac));
+          ctx.strokeStyle = '#f8fafc';
+          ctx.lineWidth = 2.5;
           ctx.stroke();
-          ctx.restore();
         }
 
         ctx.strokeStyle = 'rgba(255,255,255,0.6)';
@@ -2291,10 +2608,6 @@
       };
 
       const cam = getCameraTransform();
-      let camScale = cam.scale;
-      let camOffsetX = cam.offsetX;
-      let camOffsetY = cam.offsetY;
-
       ctx.save();
       if (frame.shake > 0.2) {
         ctx.translate((Math.random() - 0.5) * frame.shake, (Math.random() - 0.5) * frame.shake);
@@ -2326,8 +2639,8 @@
         ctx.stroke();
       }
 
-      ctx.translate(camOffsetX, camOffsetY);
-      ctx.scale(camScale, camScale);
+      ctx.translate(cam.offsetX, cam.offsetY);
+      ctx.scale(cam.scale, cam.scale);
 
       if (savedReplay && Array.isArray(savedReplay.movementLog)) {
         savedReplay.movementLog.forEach(track => {
@@ -2398,32 +2711,17 @@
 
         if (p.attackVisualTimer > 0) {
           const alpha = p.attackVisualTimer / ATTACK_DURATION;
+          const aimAngle = frame.orb
+            ? Math.atan2(frame.orb.y * h - py, frame.orb.x * w - px)
+            : Math.atan2(p.facingY, p.facingX);
+          const halfArc = (50 * Math.PI) / 180; // 100° total arc facing the orb
           ctx.save();
           ctx.beginPath();
-          ctx.arc(px, py, (ATTACK_INNER_RADIUS + ATTACK_OUTER_RADIUS) / 2, 0, Math.PI * 2);
+          ctx.arc(px, py, (ATTACK_INNER_RADIUS + ATTACK_OUTER_RADIUS) / 2, aimAngle - halfArc, aimAngle + halfArc);
           ctx.strokeStyle = `rgba(${tInfo.rgba}, ${0.55 * alpha + 0.2})`;
           ctx.lineWidth = BASE_RADIUS;
           ctx.stroke();
           ctx.restore();
-        }
-
-        if (p.magnetArmed || p.lagArmed || p.cloneArmed || p.zigzagArmed) {
-          ctx.beginPath();
-          ctx.arc(px, py, p.radius + 7, 0, Math.PI * 2);
-          ctx.strokeStyle = p.magnetArmed ? '#facc15' : (p.cloneArmed ? '#c084fc' : (p.zigzagArmed ? '#2dd4bf' : '#e879f9'));
-          ctx.lineWidth = 2.5;
-          ctx.setLineDash([5, 5]);
-          ctx.stroke();
-          ctx.setLineDash([]);
-        }
-
-        if (p.attackCooldown > 0) {
-          const frac = p.attackCooldown / ATTACK_COOLDOWN;
-          ctx.beginPath();
-          ctx.arc(px, py, p.radius + 3.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - frac));
-          ctx.strokeStyle = 'rgba(248, 250, 252, 0.55)';
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
         }
 
         ctx.fillStyle = p.attackCooldown > 0 ? tInfo.dark : baseColor;
@@ -2439,75 +2737,6 @@
         ctx.beginPath();
         ctx.arc(px + p.facingX * (p.radius * 0.52), py + p.facingY * (p.radius * 0.52), 4, 0, Math.PI * 2);
         ctx.fill();
-
-        const maxSkillCd = p.maxSkillCooldown || skillCooldownOf(p.skill);
-        const skillReadyFrac = Math.max(0, Math.min(1, 1 - p.skillCooldown / maxSkillCd));
-        const barW = 34;
-        const barH = 4.5;
-        const barX = px - barW / 2;
-        const barY = py - p.radius - 13;
-
-        ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-        ctx.beginPath();
-        ctx.roundRect(barX, barY, barW, barH, 3);
-        ctx.fill();
-
-        if (skillReadyFrac >= 0.999) {
-          ctx.fillStyle = '#facc15';
-          ctx.shadowBlur = 6;
-          ctx.shadowColor = '#facc15';
-        } else {
-          ctx.fillStyle = baseColor;
-        }
-        ctx.beginPath();
-        ctx.roundRect(barX, barY, barW * skillReadyFrac, barH, 3);
-        ctx.fill();
-        ctx.shadowBlur = 0;
-
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.roundRect(barX, barY, barW, barH, 3);
-        ctx.stroke();
-
-        if (p.isMainPlayer) {
-          ctx.fillStyle = '#f8fafc';
-          ctx.font = 'bold 10px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText(gameMode === '2p' ? '1P' : t('you'), px, barY - 5);
-        } else if (p.control === 'human2') {
-          ctx.fillStyle = '#f8fafc';
-          ctx.font = 'bold 10px Inter, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('2P', px, barY - 5);
-        }
-
-        if (p.isHuman && frame.time < 3.0) {
-          const fadeAlpha = frame.time > 2.2 ? Math.max(0, (3.0 - frame.time) / 0.8) : 1.0;
-          ctx.save();
-          ctx.globalAlpha = fadeAlpha;
-          const skillText = localizedSkillName(p.skill);
-          ctx.font = 'bold 12px Fredoka, Inter, sans-serif';
-          const tw = ctx.measureText(skillText).width;
-          const pillW = tw + 14;
-          const pillH = 20;
-          const pillX = px - pillW / 2;
-          const pillY = barY - 38;
-
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-          ctx.strokeStyle = baseColor;
-          ctx.lineWidth = 1.5;
-          ctx.beginPath();
-          ctx.roundRect(pillX, pillY, pillW, pillH, 10);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = '#f8fafc';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(skillText, px, pillY + pillH / 2 + 0.5);
-          ctx.restore();
-        }
       });
 
       if (frame.fakeOrb) {
@@ -2541,15 +2770,6 @@
         const ox = frame.orb.x * w;
         const oy = frame.orb.y * h;
         const color = frame.orb.color || '#f8fafc';
-
-        if (frame.orb.respawnPause > 0) {
-          const frac = frame.orb.respawnPause / 2.0;
-          ctx.beginPath();
-          ctx.arc(ox, oy, frame.orb.radius + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
-          ctx.strokeStyle = 'rgba(248, 250, 252, 0.75)';
-          ctx.lineWidth = 3;
-          ctx.stroke();
-        }
 
         ctx.shadowBlur = 18;
         ctx.shadowColor = color;
