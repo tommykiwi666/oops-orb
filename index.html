@@ -175,36 +175,36 @@
       </div>
 
       <!-- Play with AI Setup Panel -->
-      <div id="aiSetupPanel" class="hidden setup-center-panel w-full max-w-xl rounded-3xl p-5 sm:p-6 mt-2">
+      <div id="aiSetupPanel" class="hidden setup-center-panel w-full max-w-xl max-h-[75vh] overflow-y-auto nice-scroll rounded-3xl p-5 sm:p-6 mt-2">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-extrabold text-sky-400" data-i18n="playWithAI">Play with AI</h2>
           <button onclick="backToMainMenu()" class="text-xs font-bold text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800/80 cursor-pointer" data-i18n="back">Back</button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="teamCount">Teams (2–100)</label>
+          <div class="min-w-0">
+            <label class="block text-xs font-bold text-slate-300 mb-1.5 truncate" data-i18n="teamCount">Teams (2–100)</label>
             <input id="aiTeamCount" type="number" min="2" max="100" value="2" onchange="renderAiLevelControls()" oninput="renderAiLevelControls()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-sky-400" />
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="teamSize">Players / Team (1–3)</label>
+          <div class="min-w-0">
+            <label class="block text-xs font-bold text-slate-300 mb-1.5 truncate" data-i18n="teamSize">Players / Team (1–3)</label>
             <input id="aiTeamSize" type="number" min="1" max="3" value="1" onchange="renderAiLevelControls()" oninput="renderAiLevelControls()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-sky-400" />
           </div>
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="yourSkill">Your Skill (Blue)</label>
+          <div class="min-w-0">
+            <label class="block text-xs font-bold text-slate-300 mb-1.5 truncate" data-i18n="yourSkill">Your Skill (Blue)</label>
             <select id="aiPlayerSkill" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-sky-400">
               <option value="Random" data-i18n="skillRandom">Random</option>
               <option value="Dash" data-i18n="skillDash">Dash</option>
               <option value="Magnet Ball" data-i18n="skillMagnet">Magnet Ball</option>
               <option value="Lag" data-i18n="skillLag">Lag</option>
               <option value="Clone" data-i18n="skillClone">Clone</option>
+              <option value="Zig-Zag" data-i18n="skillZigZag">Zig-Zag</option>
             </select>
           </div>
         </div>
 
         <!-- Skill description quick hint -->
-        <div class="text-[11px] text-slate-300 bg-slate-900/60 border border-slate-800 rounded-xl px-3 py-2 mb-4" id="aiSkillDesc"></div>
-
+        <div class="text-[11px] text-slate-300 bg-slate-900/60 border border-slate-800 rounded-xl px-3 py-2 mb-4 break-words" id="aiSkillDesc"></div>
         <!-- Team AI Levels container -->
         <div class="max-h-56 overflow-y-auto nice-scroll pr-1 mb-5">
           <div class="text-xs font-extrabold text-amber-300 mb-2" data-i18n="teamAiLevelsTitle">Team AI Levels (0–100)</div>
@@ -217,15 +217,15 @@
       </div>
 
       <!-- 2 Player Setup Panel -->
-      <div id="pvpSetupPanel" class="hidden setup-center-panel w-full max-w-lg rounded-3xl p-5 sm:p-6 mt-2">
+      <div id="pvpSetupPanel" class="hidden setup-center-panel w-full max-w-lg max-h-[75vh] overflow-y-auto nice-scroll rounded-3xl p-5 sm:p-6 mt-2">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-extrabold text-rose-400" data-i18n="twoPlayer">2 Player</h2>
           <button onclick="backToMainMenu()" class="text-xs font-bold text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800/80 cursor-pointer" data-i18n="back">Back</button>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
-          <div class="bg-slate-900/70 border border-sky-500/30 rounded-2xl p-3.5">
-            <div class="text-sm font-extrabold text-sky-400 mb-2" data-i18n="blueP1">Blue Team (1P)</div>
+          <div class="min-w-0 bg-slate-900/70 border border-sky-500/30 rounded-2xl p-3.5">
+            <div class="text-sm font-extrabold text-sky-400 mb-2 truncate" data-i18n="blueP1">Blue Team (1P)</div>
             <label class="block text-[11px] font-bold text-slate-300 mb-1" data-i18n="skill">Skill</label>
             <select id="p1SkillSelect" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 text-sm font-bold text-white outline-none mb-2.5">
               <option value="Random" data-i18n="skillRandom">Random</option>
@@ -233,16 +233,17 @@
               <option value="Magnet Ball" data-i18n="skillMagnet">Magnet Ball</option>
               <option value="Lag" data-i18n="skillLag">Lag</option>
               <option value="Clone" data-i18n="skillClone">Clone</option>
+              <option value="Zig-Zag" data-i18n="skillZigZag">Zig-Zag</option>
             </select>
-            <div class="text-[11px] text-slate-300 space-y-0.5 font-mono" id="pvpP1Controls">
+            <div class="text-[11px] text-slate-300 space-y-0.5 font-mono break-words" id="pvpP1Controls">
               <div><span class="text-sky-300 font-bold">WASD</span> — <span data-i18n="move">Move</span></div>
               <div><span class="text-sky-300 font-bold">E</span> — <span data-i18n="attack">Attack</span></div>
               <div><span class="text-sky-300 font-bold">Q</span> — <span data-i18n="skill">Skill</span></div>
             </div>
           </div>
 
-          <div class="bg-slate-900/70 border border-rose-500/30 rounded-2xl p-3.5">
-            <div class="text-sm font-extrabold text-rose-400 mb-2" data-i18n="redP2">Red Team (2P)</div>
+          <div class="min-w-0 bg-slate-900/70 border border-rose-500/30 rounded-2xl p-3.5">
+            <div class="text-sm font-extrabold text-rose-400 mb-2 truncate" data-i18n="redP2">Red Team (2P)</div>
             <label class="block text-[11px] font-bold text-slate-300 mb-1" data-i18n="skill">Skill</label>
             <select id="p2SkillSelect" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-2 text-sm font-bold text-white outline-none mb-2.5">
               <option value="Random" data-i18n="skillRandom">Random</option>
@@ -250,8 +251,9 @@
               <option value="Magnet Ball" data-i18n="skillMagnet">Magnet Ball</option>
               <option value="Lag" data-i18n="skillLag">Lag</option>
               <option value="Clone" data-i18n="skillClone">Clone</option>
+              <option value="Zig-Zag" data-i18n="skillZigZag">Zig-Zag</option>
             </select>
-            <div class="text-[11px] text-slate-300 space-y-0.5 font-mono" id="pvpP2Controls">
+            <div class="text-[11px] text-slate-300 space-y-0.5 font-mono break-words" id="pvpP2Controls">
               <div><span class="text-rose-300 font-bold">IJKL</span> — <span data-i18n="move">Move</span></div>
               <div><span class="text-rose-300 font-bold">U</span> — <span data-i18n="attack">Attack</span></div>
               <div><span class="text-rose-300 font-bold">O</span> — <span data-i18n="skill">Skill</span></div>
@@ -366,14 +368,20 @@
     // =========================================================================
     const UPDATE_HISTORY_ENTRIES = [
       {
-        tagEn: "Latest · Controls & Update History",
-        tagZh: "最新更新 · 操作說明與更新紀錄",
-        descEn: "Rewrote the home controls guide into a single paragraph covering movement, attack, skill keys, unlimited mouse wheel zoom, and AI mode left-click camera switching; added the top-right Update History modal with every change from start to finish.",
-        descZh: "將首頁按鍵與操作說明改寫為一大段話（涵蓋移動、攻擊、技能鍵、不限倍率滑鼠滾輪縮放與 AI 模式左鍵切換鏡頭中心），並在右上角新增「Update History」按鈕與完整更新紀錄視窗。"
+        tagEn: "Latest · Auto-Fit Camera",
+        tagZh: "最新更新 · 移除手動縮放，改為自動調整比例",
+        descEn: "Removed manual mouse wheel zoom and camera focus toggling; the arena camera now automatically fits the scale so all players and the orb stay inside the viewport frame.",
+        descZh: "移除滑鼠滾輪手動縮放與切換鏡頭中心功能，改為場地內自動調整比例，確保所有玩家與球都完整保持在視窗框內。"
       },
       {
-        tagEn: "AI Camera Toggle (Left Click)",
-        tagZh: "AI 對戰左鍵切換鏡頭中心",
+        tagEn: "Zig-Zag Skill & Setup UI Fix",
+        tagZh: "新增 Zig-Zag 技能與設定面板排版修正",
+        descEn: "Fixed text overflow in Play with AI and 2 Player setup panels, and added the Zig-Zag skill (10s CD): next hit makes the orb weave perpendicularly back and forth until parried again.",
+        descZh: "修正對戰 AI 與雙人對戰設定面板文字超出外框的問題，並新增 Zig-Zag 之字形技能（冷卻 10 秒）：下次擊球後球會往移動方向的垂直方向來回移動，直到再次被反彈。"
+      },
+      {
+        tagEn: "Controls & Update History",
+        tagZh: "操作說明與更新紀錄",
         descEn: "In AI matches, left-clicking toggles camera focus between your player and the orb while preserving your current zoom level.",
         descZh: "AI 對戰時點擊滑鼠左鍵可在「以玩家為中心」與「以球為中心」之間切換，並完整保留目前縮放比例。"
       },
@@ -444,6 +452,7 @@
         skillMagnet: "Magnet Ball",
         skillLag: "Lag",
         skillClone: "Clone",
+        skillZigZag: "Zig-Zag",
         updateHistory: "Update History",
         teamAiLevelsTitle: "Team AI Levels (0–100)",
         teamLabel: "Team",
@@ -467,6 +476,8 @@
         lagActive: "👾 Lag Active",
         cloneArmed: "👥 Clone Armed",
         cloneActive: "👥 Fake Orb Active",
+        zigzagArmed: "〰️ Zig-Zag Armed",
+        zigzagActive: "〰️ Zig-Zag Active",
         camPlayer: "📷 Cam: Player",
         camOrb: "📷 Cam: Orb",
         keybindings: "Keybindings",
@@ -486,7 +497,8 @@
         descMagnet: "Magnet Ball (CD 10s): After next hit, chases your team 1s then reverses to a random opponent.",
         descLag: "Lag (CD 10s): On your next hit, orb blinks 0.2s visible every 0.5s until an opponent hits it.",
         descClone: "Clone (CD 10s): Next hit splits a 2x-speed semi-transparent fake orb toward another enemy; feint only until real orb is parried again.",
-        descRandom: "Random: Picks one of Dash, Magnet Ball, Lag, or Clone when the match starts."
+        descZigZag: "Zig-Zag (CD 10s): Next hit makes the orb weave perpendicularly back and forth until it is parried again.",
+        descRandom: "Random: Picks one of Dash, Magnet Ball, Lag, Clone, or Zig-Zag when the match starts."
       },
       zh: {
         setting: "設定",
@@ -507,6 +519,7 @@
         skillMagnet: "磁力球 (Magnet Ball)",
         skillLag: "閃現 (Lag)",
         skillClone: "分身假球 (Clone)",
+        skillZigZag: "之字球 (Zig-Zag)",
         updateHistory: "更新紀錄",
         teamAiLevelsTitle: "各隊整隊 AI 等級 (0–100)",
         teamLabel: "隊伍",
@@ -530,6 +543,8 @@
         lagActive: "👾 閃現干擾中",
         cloneArmed: "👥 分身就緒",
         cloneActive: "👥 假球飛行中",
+        zigzagArmed: "〰️ 之字就緒",
+        zigzagActive: "〰️ 之字干擾中",
         camPlayer: "📷 鏡頭：玩家",
         camOrb: "📷 鏡頭：球",
         keybindings: "按鍵設定",
@@ -549,7 +564,8 @@
         descMagnet: "磁力球 (CD 10s)：擊球後先追我方 1 秒，再突然折返追隨機敵人。",
         descLag: "閃現 (CD 10s)：自己打到球後，球每 0.5 秒顯示 0.2 秒，直到敵人打到球時解除。",
         descClone: "分身假球 (CD 10s)：下次自己打到球時，分裂出半透明假球以 2 倍球速飛向另一名敵人（碰到不扣血、只播虛晃音效與特效），直到真球再次被反彈才消失。",
-        descRandom: "隨機：開局時從衝刺、磁力球、閃現、分身假球中隨機抽取一招。"
+        descZigZag: "之字球 (CD 10s)：下次自己打到球之後，球會往移動方向的垂直方向來回移動，直到球再次被反彈。",
+        descRandom: "隨機：開局時從衝刺、磁力球、閃現、分身假球、之字球中隨機抽取一招。"
       }
     };
 
@@ -625,9 +641,9 @@
       const banner = document.getElementById('homeControlsBanner');
       if (banner) {
         if (currentLang === 'zh') {
-          banner.textContent = `藍隊（1P）使用 ${p1Move} 移動、${p1Atk} 攻擊、${p1Skill} 發動技能，紅隊（2P）使用 ${p2Move} 移動、${p2Atk} 攻擊、${p2Skill} 發動技能；對戰與回放過程中皆可隨時滾動滑鼠滾輪以目前鏡頭中心進行無限制縮放，而在 AI 對戰時點擊滑鼠左鍵則可在「以玩家為中心」與「以球為中心」之間切換並完整保留目前的縮放比例。`;
+          banner.textContent = `藍隊（1P）使用 ${p1Move} 移動、${p1Atk} 攻擊、${p1Skill} 發動技能，紅隊（2P）使用 ${p2Move} 移動、${p2Atk} 攻擊、${p2Skill} 發動技能；場地會自動調整比例，確保所有玩家與球都完整保持在視窗框中。`;
         } else {
-          banner.textContent = `Player 1 uses ${p1Move} to move, ${p1Atk} to attack, and ${p1Skill} to activate skills, while Player 2 uses ${p2Move} to move, ${p2Atk} to attack, and ${p2Skill} to activate skills; during matches and replays you can scroll the mouse wheel to zoom in or out without limits around your focus, and in AI mode you can left-click to switch camera focus between your player and the orb while preserving your current zoom level.`;
+          banner.textContent = `Player 1 uses ${p1Move} to move, ${p1Atk} to attack, and ${p1Skill} to activate skills, while Player 2 uses ${p2Move} to move, ${p2Atk} to attack, and ${p2Skill} to activate skills; the arena automatically adjusts its scale so all players and the orb stay inside the viewport frame.`;
         }
       }
       const p1Box = document.getElementById('pvpP1Controls');
@@ -778,6 +794,7 @@
       else if (sel === 'Magnet Ball') box.textContent = t('descMagnet');
       else if (sel === 'Lag') box.textContent = t('descLag');
       else if (sel === 'Clone') box.textContent = t('descClone');
+      else if (sel === 'Zig-Zag') box.textContent = t('descZigZag');
       else box.textContent = t('descRandom');
     }
     document.getElementById('aiPlayerSkill').addEventListener('change', updateSkillDesc);
@@ -841,6 +858,7 @@
     function playLagSound() { playTone(220, 95, 0.16, 'square', 0.16); }
     function playCloneArmSound() { playTone(520, 880, 0.16, 'triangle', 0.18); }
     function playCloneSpawnSound() { playTone(760, 1240, 0.14, 'sine', 0.2); }
+    function playZigZagSound() { playTone(420, 840, 0.14, 'sawtooth', 0.16); }
     function playFeintSound() {
       playTone(1180, 540, 0.12, 'sine', 0.2);
       playTone(660, 990, 0.15, 'triangle', 0.16);
@@ -984,7 +1002,7 @@
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
-    const SKILLS = ['Dash', 'Magnet Ball', 'Lag', 'Clone'];
+    const SKILLS = ['Dash', 'Magnet Ball', 'Lag', 'Clone', 'Zig-Zag'];
     const BASE_RADIUS = 22;
     const PLAYER_RADIUS = BASE_RADIUS * 0.7;
     const ATTACK_INNER_RADIUS = BASE_RADIUS;
@@ -1016,9 +1034,7 @@
     // viewportArena: fixed screen-space box on page; worldBounds: logical arena scaled by (totalPlayers / 4)
     let viewportArena = { x: 40, y: 80, w: 800, h: 500 };
     let worldBounds = { x: 40, y: 80, w: 800, h: 500 };
-    let worldScale = 1; // world-to-viewport scale (1 / (totalPlayers / 4))
-    let userZoom = 1;   // unlimited mouse wheel zoom centered on active focus
-    let cameraFocusMode = 'player'; // 'player' | 'orb' (AI mode left-click toggle, keeps userZoom)
+    let worldScale = 1; // world-to-viewport base scale (1 / (totalPlayers / 4))
     let players = [];
     let orb = null;
     let fakeOrb = null;
@@ -1055,11 +1071,23 @@
     }
 
     function getActiveCameraTarget() {
-      if (gameMode === 'ai' && cameraFocusMode === 'orb' && orb) {
-        return { x: orb.x, y: orb.y };
+      const alivePlayers = players.filter(p => p.alive);
+      if (alivePlayers.length > 0) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        alivePlayers.forEach(p => {
+          minX = Math.min(minX, p.x);
+          maxX = Math.max(maxX, p.x);
+          minY = Math.min(minY, p.y);
+          maxY = Math.max(maxY, p.y);
+        });
+        if (orb) {
+          minX = Math.min(minX, orb.x);
+          maxX = Math.max(maxX, orb.x);
+          minY = Math.min(minY, orb.y);
+          maxY = Math.max(maxY, orb.y);
+        }
+        return { x: (minX + maxX) / 2, y: (minY + maxY) / 2 };
       }
-      const focus = getSelfFocusPlayer();
-      if (focus) return { x: focus.x, y: focus.y };
       return {
         x: worldBounds.x + worldBounds.w / 2,
         y: worldBounds.y + worldBounds.h / 2
@@ -1067,34 +1095,58 @@
     }
 
     function getCameraTransform() {
-      const totalAliveOrStart = Math.max(1, players.length);
-      const effectiveScale = worldScale * userZoom;
-      const target = getActiveCameraTarget();
+      const alivePlayers = players.filter(p => p.alive);
+      const pad = Math.max(ATTACK_OUTER_RADIUS + 40, 72);
+
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      alivePlayers.forEach(p => {
+        minX = Math.min(minX, p.x - pad);
+        maxX = Math.max(maxX, p.x + pad);
+        minY = Math.min(minY, p.y - pad);
+        maxY = Math.max(maxY, p.y + pad);
+      });
+      if (orb) {
+        const op = orb.radius + 56;
+        minX = Math.min(minX, orb.x - op);
+        maxX = Math.max(maxX, orb.x + op);
+        minY = Math.min(minY, orb.y - op);
+        maxY = Math.max(maxY, orb.y + op);
+      }
+      if (fakeOrb) {
+        const fp = fakeOrb.radius + 40;
+        minX = Math.min(minX, fakeOrb.x - fp);
+        maxX = Math.max(maxX, fakeOrb.x + fp);
+        minY = Math.min(minY, fakeOrb.y - fp);
+        maxY = Math.max(maxY, fakeOrb.y + fp);
+      }
+
+      if (!isFinite(minX)) {
+        minX = worldBounds.x;
+        maxX = worldBounds.x + worldBounds.w;
+        minY = worldBounds.y;
+        maxY = worldBounds.y + worldBounds.h;
+      }
+
+      const contentW = Math.max(200, maxX - minX);
+      const contentH = Math.max(160, maxY - minY);
+      const fitScaleX = viewportArena.w / contentW;
+      const fitScaleY = viewportArena.h / contentH;
+      const minScale = Math.min(viewportArena.w / Math.max(1, worldBounds.w), viewportArena.h / Math.max(1, worldBounds.h));
+      const maxScale = Math.max(worldScale, 1.0);
+      const effectiveScale = clamp(Math.min(fitScaleX, fitScaleY), minScale, maxScale);
+
+      const centerWorldX = (minX + maxX) / 2;
+      const centerWorldY = (minY + maxY) / 2;
       const targetScreenX = viewportArena.x + viewportArena.w / 2;
       const targetScreenY = viewportArena.y + viewportArena.h / 2;
-      const focusWorldX = target.x;
-      const focusWorldY = target.y;
 
-      const offsetX = targetScreenX - focusWorldX * effectiveScale;
-      const offsetY = targetScreenY - focusWorldY * effectiveScale;
-      return { scale: effectiveScale, offsetX, offsetY, count: totalAliveOrStart };
+      return {
+        scale: effectiveScale,
+        offsetX: targetScreenX - centerWorldX * effectiveScale,
+        offsetY: targetScreenY - centerWorldY * effectiveScale,
+        count: Math.max(1, players.length)
+      };
     }
-
-    canvas.addEventListener('mousedown', e => {
-      if (e.button !== 0) return;
-      if (gameMode !== 'ai') return;
-      if (gameState !== 'playing' && gameState !== 'countdown') return;
-      cameraFocusMode = cameraFocusMode === 'player' ? 'orb' : 'player';
-      playClickSound();
-      updateHud();
-    });
-
-    window.addEventListener('wheel', e => {
-      if (gameState !== 'playing' && gameState !== 'countdown') return;
-      e.preventDefault();
-      const factor = Math.exp(-e.deltaY * 0.0014);
-      userZoom = Math.max(0.02, userZoom * factor);
-    }, { passive: false });
 
     const keys = {};
     window.addEventListener('keydown', e => {
@@ -1162,6 +1214,7 @@
       if (skill === 'Magnet Ball') return t('skillMagnet');
       if (skill === 'Lag') return t('skillLag');
       if (skill === 'Clone') return t('skillClone');
+      if (skill === 'Zig-Zag') return t('skillZigZag');
       return skill;
     }
 
@@ -1221,8 +1274,6 @@
       matchTime = 0;
       hitstopTimer = 0;
       shakePower = 0;
-      userZoom = 1;
-      cameraFocusMode = 'player';
 
       const tCount = Math.max(2, Math.min(100, cfg.teamCount || 2));
       const tSize = tCount > 8 ? 1 : Math.max(1, Math.min(3, cfg.teamSize || 1));
@@ -1359,7 +1410,6 @@
       activeRecording.frames.push({
         time: matchTime,
         arenaNorm: getNormalizedArenaBounds(),
-        cameraFocusMode,
         cameraNorm: {
           scale: cam.scale,
           offsetX: cam.offsetX / vw,
@@ -1389,6 +1439,7 @@
           magnetArmed: p.magnetArmed,
           lagArmed: p.lagArmed,
           cloneArmed: p.cloneArmed,
+          zigzagArmed: p.zigzagArmed,
           aiLevel: p.aiLevel
         })),
         orb: orb ? {
@@ -1403,6 +1454,7 @@
           color: getOrbColor(),
           visible: !orb.lagActive || orb.lagTimer < 0.2,
           lagActive: orb.lagActive,
+          zigzagActive: orb.zigzagActive,
           magnetActive: orb.magnetActive,
           respawnPause: orb.respawnPause
         } : null,
@@ -1560,6 +1612,8 @@
         if (frame.players.some(p => p.alive && p.magnetArmed)) pills.push(`<span class="text-amber-300">${t('magnetArmed')}</span>`);
         if (frame.players.some(p => p.alive && p.lagArmed)) pills.push(`<span class="text-fuchsia-300">${t('lagArmed')}</span>`);
         if (frame.players.some(p => p.alive && p.cloneArmed)) pills.push(`<span class="text-purple-300">${t('cloneArmed')}</span>`);
+        if (frame.players.some(p => p.alive && p.zigzagArmed)) pills.push(`<span class="text-teal-300">${t('zigzagArmed')}</span>`);
+        if (frame.orb && frame.orb.zigzagActive) pills.push(`<span class="text-teal-300">${t('zigzagActive')}</span>`);
         if (pills.length > 0) {
           statusEl.classList.remove('hidden');
           statusEl.innerHTML = pills.join('<span class="text-slate-600">·</span>');
@@ -1589,6 +1643,7 @@
         magnetArmed: false,
         lagArmed: false,
         cloneArmed: false,
+        zigzagArmed: false,
         aiLevel,
         aiSkillWait: 50 / Math.max(aiLevel, 1),
         aiParryRolled: false,
@@ -1618,6 +1673,8 @@
         magnetTimer: 0,
         lagActive: false,
         lagTimer: 0,
+        zigzagActive: false,
+        zigzagPhase: 0,
         respawnPause: pauseSeconds
       };
     }
@@ -1680,6 +1737,10 @@
         p.cloneArmed = true;
         p.skillCooldown = 10;
         playCloneArmSound();
+      } else if (p.skill === 'Zig-Zag') {
+        p.zigzagArmed = true;
+        p.skillCooldown = 10;
+        playZigZagSound();
       }
     }
 
@@ -1948,8 +2009,22 @@
       const dx = target.x - orb.x;
       const dy = target.y - orb.y;
       const dist = Math.hypot(dx, dy) || 1;
-      orb.vx = (dx / dist) * orb.speed;
-      orb.vy = (dy / dist) * orb.speed;
+      const dirX = dx / dist;
+      const dirY = dy / dist;
+      if (orb.zigzagActive) {
+        orb.zigzagPhase += dt * 11;
+        const perpX = -dirY;
+        const perpY = dirX;
+        const wave = Math.sin(orb.zigzagPhase) * 0.9;
+        const mx = dirX + perpX * wave;
+        const my = dirY + perpY * wave;
+        const mLen = Math.hypot(mx, my) || 1;
+        orb.vx = (mx / mLen) * orb.speed;
+        orb.vy = (my / mLen) * orb.speed;
+      } else {
+        orb.vx = dirX * orb.speed;
+        orb.vy = dirY * orb.speed;
+      }
       orb.x += orb.vx * dt;
       orb.y += orb.vy * dt;
 
@@ -2035,11 +2110,23 @@
         orb.lagTimer = 0;
       }
 
+      if (orb.zigzagActive) {
+        orb.zigzagActive = false;
+        orb.zigzagPhase = 0;
+      }
+
       if (hitter.lagArmed) {
         hitter.lagArmed = false;
         orb.lagActive = true;
         orb.lagTimer = 0;
         playLagSound();
+      }
+
+      if (hitter.zigzagArmed) {
+        hitter.zigzagArmed = false;
+        orb.zigzagActive = true;
+        orb.zigzagPhase = 0;
+        playZigZagSound();
       }
 
       const oppPool = players.filter(p => p.alive && p.team !== hitter.team);
@@ -2128,14 +2215,13 @@
 
       const statusEl = document.getElementById('hudSkillStatus');
       const pills = [];
-      if (gameMode === 'ai') {
-        pills.push(`<span class="text-sky-300">${cameraFocusMode === 'orb' ? t('camOrb') : t('camPlayer')}</span>`);
-      }
       if (orb && orb.lagActive) pills.push(`<span class="text-purple-300">${t('lagActive')}</span>`);
+      if (orb && orb.zigzagActive) pills.push(`<span class="text-teal-300">${t('zigzagActive')}</span>`);
       if (fakeOrb) pills.push(`<span class="text-purple-300">${t('cloneActive')}</span>`);
       if (players.some(p => p.alive && p.magnetArmed)) pills.push(`<span class="text-amber-300">${t('magnetArmed')}</span>`);
       if (players.some(p => p.alive && p.lagArmed)) pills.push(`<span class="text-fuchsia-300">${t('lagArmed')}</span>`);
       if (players.some(p => p.alive && p.cloneArmed)) pills.push(`<span class="text-purple-300">${t('cloneArmed')}</span>`);
+      if (players.some(p => p.alive && p.zigzagArmed)) pills.push(`<span class="text-teal-300">${t('zigzagArmed')}</span>`);
       if (pills.length > 0) {
         statusEl.classList.remove('hidden');
         statusEl.innerHTML = pills.join('<span class="text-slate-600">·</span>');
@@ -2274,10 +2360,10 @@
           ctx.restore();
         }
 
-        if (p.magnetArmed || p.lagArmed || p.cloneArmed) {
+        if (p.magnetArmed || p.lagArmed || p.cloneArmed || p.zigzagArmed) {
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.radius + 7, 0, Math.PI * 2);
-          ctx.strokeStyle = p.magnetArmed ? '#facc15' : (p.cloneArmed ? '#c084fc' : '#e879f9');
+          ctx.strokeStyle = p.magnetArmed ? '#facc15' : (p.cloneArmed ? '#c084fc' : (p.zigzagArmed ? '#2dd4bf' : '#e879f9'));
           ctx.lineWidth = 2.5;
           ctx.setLineDash([5, 5]);
           ctx.stroke();
@@ -2494,16 +2580,6 @@
       let camOffsetX = (rCam.offsetX || 0) * w;
       let camOffsetY = (rCam.offsetY || 0) * h;
 
-      if (gameMode === 'ai' && cameraFocusMode === 'orb' && frame.orb) {
-        camScale = baseScale * recordedZoom;
-        const orbWorldX = frame.orb.x * w;
-        const orbWorldY = frame.orb.y * h;
-        const centerScreenX = rViewport.x + rViewport.w / 2;
-        const centerScreenY = rViewport.y + rViewport.h / 2;
-        camOffsetX = centerScreenX - orbWorldX * camScale;
-        camOffsetY = centerScreenY - orbWorldY * camScale;
-      }
-
       ctx.save();
       if (frame.shake > 0.2) {
         ctx.translate((Math.random() - 0.5) * frame.shake, (Math.random() - 0.5) * frame.shake);
@@ -2623,10 +2699,10 @@
           ctx.restore();
         }
 
-        if (p.magnetArmed || p.lagArmed || p.cloneArmed) {
+        if (p.magnetArmed || p.lagArmed || p.cloneArmed || p.zigzagArmed) {
           ctx.beginPath();
           ctx.arc(px, py, p.radius + 7, 0, Math.PI * 2);
-          ctx.strokeStyle = p.magnetArmed ? '#facc15' : (p.cloneArmed ? '#c084fc' : '#e879f9');
+          ctx.strokeStyle = p.magnetArmed ? '#facc15' : (p.cloneArmed ? '#c084fc' : (p.zigzagArmed ? '#2dd4bf' : '#e879f9'));
           ctx.lineWidth = 2.5;
           ctx.setLineDash([5, 5]);
           ctx.stroke();
