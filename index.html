@@ -100,6 +100,10 @@
       <span>🏠</span>
       <span data-i18n="menu">Menu</span>
     </button>
+    <button id="btnOpenHistory" onclick="openUpdateHistory()" class="arcade-btn glass-panel px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-amber-300 hover:text-amber-200 flex items-center gap-1.5 cursor-pointer">
+      <span>📜</span>
+      <span data-i18n="updateHistory">Update History</span>
+    </button>
     <button id="btnOpenSettings" onclick="openSettings()" class="arcade-btn glass-panel px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-100 flex items-center gap-1.5 cursor-pointer">
       <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -152,9 +156,9 @@
     <div class="w-full max-w-2xl flex flex-col items-center">
       <!-- Title -->
       <div class="text-center mb-8">
-        <div id="homeControlsBanner" class="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200 text-[11px] sm:text-xs font-bold tracking-wide mb-3 max-w-full">
-          P1: WASD Move | E Attack | Q Skill • P2: IJKL Move | U Attack | O Skill
-        </div>
+        <p id="homeControlsBanner" class="px-5 py-2.5 rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-100 text-xs sm:text-sm font-medium leading-relaxed mb-4 max-w-2xl text-center">
+          Player 1 uses WASD to move, E to attack, and Q to activate skills, while Player 2 uses IJKL to move, U to attack, and O to activate skills; during matches you can scroll the mouse wheel to zoom in or out without limits around your focus, and in AI mode you can left-click to switch camera focus between your player and the orb while keeping your current zoom level.
+        </p>
         <h1 class="title-font text-6xl sm:text-7xl font-bold tracking-tight text-white drop-shadow-[0_6px_25px_rgba(56,189,248,0.45)]">
           Oops! <span class="text-sky-400">Orb!</span>
         </h1>
@@ -341,16 +345,76 @@
     </div>
   </div>
 
+  <!-- UPDATE HISTORY MODAL -->
+  <div id="updateHistoryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl p-6 max-w-xl w-full max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-extrabold text-amber-300 flex items-center gap-2">
+          <span>📜</span>
+          <span data-i18n="updateHistory">Update History</span>
+        </h3>
+        <button onclick="closeUpdateHistory()" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">&times;</button>
+      </div>
+      <div id="updateHistoryList" class="overflow-y-auto nice-scroll pr-1 space-y-3 mb-5 text-xs sm:text-sm text-slate-200"></div>
+      <button onclick="closeUpdateHistory()" class="arcade-btn w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-sm cursor-pointer" data-i18n="close">Close</button>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 1. TRANSLATIONS & TEAM PALETTE
     // =========================================================================
+    const UPDATE_HISTORY_ENTRIES = [
+      {
+        tagEn: "Latest · Controls & Update History",
+        tagZh: "最新更新 · 操作說明與更新紀錄",
+        descEn: "Rewrote the home controls guide into a single paragraph covering movement, attack, skill keys, unlimited mouse wheel zoom, and AI mode left-click camera switching; added the top-right Update History modal with every change from start to finish.",
+        descZh: "將首頁按鍵與操作說明改寫為一大段話（涵蓋移動、攻擊、技能鍵、不限倍率滑鼠滾輪縮放與 AI 模式左鍵切換鏡頭中心），並在右上角新增「Update History」按鈕與完整更新紀錄視窗。"
+      },
+      {
+        tagEn: "AI Camera Toggle (Left Click)",
+        tagZh: "AI 對戰左鍵切換鏡頭中心",
+        descEn: "In AI matches, left-clicking toggles camera focus between your player and the orb while preserving your current zoom level.",
+        descZh: "AI 對戰時點擊滑鼠左鍵可在「以玩家為中心」與「以球為中心」之間切換，並完整保留目前縮放比例。"
+      },
+      {
+        tagEn: "2–100 Teams, Scaled World & Unlimited Zoom",
+        tagZh: "2–100 隊亂鬥、等比放大地圖與無限制滾輪縮放",
+        descEn: "Expanded AI team count to 2–100 (capped at 1 player per team above 8 teams), scaled world size by (total players / 4) inside the fixed arena box with scaled entities, and enabled unlimited mouse wheel zoom centered on your focus.",
+        descZh: "隊伍數支援 2～100 隊（超過 8 隊時每隊限 1 人）；地圖邏輯區域等比例放大 (總人數/4) 倍且網頁外框不變、場上物件等比縮小；滑鼠滾輪可無限制縮放並保留焦點中心。"
+      },
+      {
+        tagEn: "Multi-Team Brawl (1–8 Teams) & Team AI Levels",
+        tagZh: "多隊伍亂鬥（1–8 隊）與各隊整隊 AI 等級",
+        descEn: "Added team count (1–8), restricted players per team to 1–3, and added a per-team AI level input for each team.",
+        descZh: "支援多隊伍亂鬥設定、每隊人數限定 1～3 人，並為每個隊伍提供獨立的整隊 AI 等級輸入欄。"
+      },
+      {
+        tagEn: "Clone Skill (2x Fake Orb)",
+        tagZh: "新增 Clone 分身假球技能",
+        descEn: "Added Clone (10s cooldown): on your next hit, splits a semi-transparent fake orb at 2x speed toward another enemy; deals no damage and only plays feint sound & ring effect until the real orb is parried again.",
+        descZh: "新增 Clone（冷卻 10 秒）：下次自己打到球時分裂出半透明假球以 2 倍球速飛向另一名敵人，碰到不扣血只播放虛晃音效與擴散特效，直到真球再次被反彈才消失。"
+      },
+      {
+        tagEn: "Replay System & Slow-Mo Finish",
+        tagZh: "完整對局回放與最後 1 秒慢動作",
+        descEn: "Added match recording and replay controls with 0.5x, 0.7x, 1x, 1.5x, and 2x speeds, scrubbing timeline, and automatic 0.25x slow motion during the final 1 second.",
+        descZh: "新增完整對局錄製與回放功能，支援 0.5x / 0.7x / 1x / 1.5x / 2x 速度、進度條拖曳，以及最後 1 秒自動以 0.25x 慢動作播放。"
+      },
+      {
+        tagEn: "Core Gameplay, Skills & Custom Keybindings",
+        tagZh: "核心玩法、技能系統與自訂按鍵",
+        descEn: "Built Oops! Orb! with English/Traditional Chinese support, SFX volume control, customizable P1/P2 keys, 360° ring swings, uncapped 1.05x parry speed scaling, and Dash / Magnet Ball / Lag skills.",
+        descZh: "建立 Oops! Orb! 核心對戰系統，支援繁中/英文、音效音量調整、雙人自訂按鍵、360° 環形揮擊、每次反彈 ×1.05 倍速無上限，以及 Dash、Magnet Ball、Lag 等技能。"
+      }
+    ];
+
     const TEAM_COLORS = [
       { id: 'blue', nameEn: 'Blue', nameZh: '藍隊', hex: '#38bdf8', dark: '#0284c7', rgba: '56, 189, 248' },
       { id: 'red', nameEn: 'Red', nameZh: '紅隊', hex: '#fb7185', dark: '#e11d48', rgba: '251, 113, 133' },
-      { id: 'emerald', nameEn: 'Emerald', nameZh: '綠隊', hex: '#34d399', dark: '#059669', rgba: '52, 211, 153' },
+      { id: 'emerald', nameEn: 'Green', nameZh: '綠隊', hex: '#34d399', dark: '#059669', rgba: '52, 211, 153' },
       { id: 'amber', nameEn: 'Amber', nameZh: '黃隊', hex: '#fbbf24', dark: '#d97706', rgba: '251, 191, 36' },
-      { id: 'purple', nameEn: 'Purple', nameZh: '紫隊', hex: '#c084fc', dark: '#9333ea', rgba: '192, 132, 252' },
+      { id: 'violet', nameEn: 'Purple', nameZh: '紫隊', hex: '#a78bfa', dark: '#7c3aed', rgba: '167, 139, 250' },
       { id: 'orange', nameEn: 'Orange', nameZh: '橘隊', hex: '#fb923c', dark: '#ea580c', rgba: '251, 146, 60' },
       { id: 'cyan', nameEn: 'Cyan', nameZh: '青隊', hex: '#22d3ee', dark: '#0891b2', rgba: '34, 211, 238' },
       { id: 'pink', nameEn: 'Pink', nameZh: '粉隊', hex: '#f472b6', dark: '#db2777', rgba: '244, 114, 182' }
@@ -380,6 +444,7 @@
         skillMagnet: "Magnet Ball",
         skillLag: "Lag",
         skillClone: "Clone",
+        updateHistory: "Update History",
         teamAiLevelsTitle: "Team AI Levels (0–100)",
         teamLabel: "Team",
         startBtn: "Start!",
@@ -402,6 +467,8 @@
         lagActive: "👾 Lag Active",
         cloneArmed: "👥 Clone Armed",
         cloneActive: "👥 Fake Orb Active",
+        camPlayer: "📷 Cam: Player",
+        camOrb: "📷 Cam: Orb",
         keybindings: "Keybindings",
         resetKeys: "Reset Keys",
         pressAnyKey: "Press any key... (Esc to cancel)",
@@ -440,6 +507,7 @@
         skillMagnet: "磁力球 (Magnet Ball)",
         skillLag: "閃現 (Lag)",
         skillClone: "分身假球 (Clone)",
+        updateHistory: "更新紀錄",
         teamAiLevelsTitle: "各隊整隊 AI 等級 (0–100)",
         teamLabel: "隊伍",
         startBtn: "開始！",
@@ -462,6 +530,8 @@
         lagActive: "👾 閃現干擾中",
         cloneArmed: "👥 分身就緒",
         cloneActive: "👥 假球飛行中",
+        camPlayer: "📷 鏡頭：玩家",
+        camOrb: "📷 鏡頭：球",
         keybindings: "按鍵設定",
         resetKeys: "重置按鍵",
         pressAnyKey: "請按任意鍵... (按 Esc 取消)",
@@ -547,12 +617,17 @@
     function updateControlHints() {
       const p1Move = `${formatKeyCode(keybinds.p1.up)}${formatKeyCode(keybinds.p1.left)}${formatKeyCode(keybinds.p1.down)}${formatKeyCode(keybinds.p1.right)}`;
       const p2Move = `${formatKeyCode(keybinds.p2.up)}${formatKeyCode(keybinds.p2.left)}${formatKeyCode(keybinds.p2.down)}${formatKeyCode(keybinds.p2.right)}`;
+      const p1Atk = formatKeyCode(keybinds.p1.attack);
+      const p1Skill = formatKeyCode(keybinds.p1.skill);
+      const p2Atk = formatKeyCode(keybinds.p2.attack);
+      const p2Skill = formatKeyCode(keybinds.p2.skill);
+
       const banner = document.getElementById('homeControlsBanner');
       if (banner) {
         if (currentLang === 'zh') {
-          banner.textContent = `藍隊：${p1Move} 移動 | ${formatKeyCode(keybinds.p1.attack)} 攻擊 | ${formatKeyCode(keybinds.p1.skill)} 技能 • 紅隊：${p2Move} 移動 | ${formatKeyCode(keybinds.p2.attack)} 攻擊 | ${formatKeyCode(keybinds.p2.skill)} 技能`;
+          banner.textContent = `藍隊（1P）使用 ${p1Move} 移動、${p1Atk} 攻擊、${p1Skill} 發動技能，紅隊（2P）使用 ${p2Move} 移動、${p2Atk} 攻擊、${p2Skill} 發動技能；對戰與回放過程中皆可隨時滾動滑鼠滾輪以目前鏡頭中心進行無限制縮放，而在 AI 對戰時點擊滑鼠左鍵則可在「以玩家為中心」與「以球為中心」之間切換並完整保留目前的縮放比例。`;
         } else {
-          banner.textContent = `P1: ${p1Move} Move | ${formatKeyCode(keybinds.p1.attack)} Attack | ${formatKeyCode(keybinds.p1.skill)} Skill • P2: ${p2Move} Move | ${formatKeyCode(keybinds.p2.attack)} Attack | ${formatKeyCode(keybinds.p2.skill)} Skill`;
+          banner.textContent = `Player 1 uses ${p1Move} to move, ${p1Atk} to attack, and ${p1Skill} to activate skills, while Player 2 uses ${p2Move} to move, ${p2Atk} to attack, and ${p2Skill} to activate skills; during matches and replays you can scroll the mouse wheel to zoom in or out without limits around your focus, and in AI mode you can left-click to switch camera focus between your player and the orb while preserving your current zoom level.`;
         }
       }
       const p1Box = document.getElementById('pvpP1Controls');
@@ -648,7 +723,38 @@
       updateSkillDesc();
       updateControlHints();
       renderKeybindingsUI();
+      renderUpdateHistoryUI();
       renderAiLevelControls(true);
+    }
+
+    function renderUpdateHistoryUI() {
+      const container = document.getElementById('updateHistoryList');
+      if (!container) return;
+      container.innerHTML = '';
+      UPDATE_HISTORY_ENTRIES.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'bg-slate-900/75 border border-slate-800 rounded-2xl p-3.5 space-y-1';
+        const heading = document.createElement('div');
+        heading.className = 'font-extrabold text-sky-300 text-xs sm:text-sm';
+        heading.textContent = currentLang === 'zh' ? item.tagZh : item.tagEn;
+        const body = document.createElement('p');
+        body.className = 'text-slate-300 text-xs leading-relaxed';
+        body.textContent = currentLang === 'zh' ? item.descZh : item.descEn;
+        card.appendChild(heading);
+        card.appendChild(body);
+        container.appendChild(card);
+      });
+    }
+
+    function openUpdateHistory() {
+      playClickSound();
+      renderUpdateHistoryUI();
+      document.getElementById('updateHistoryModal').classList.remove('hidden');
+    }
+
+    function closeUpdateHistory() {
+      playClickSound();
+      document.getElementById('updateHistoryModal').classList.add('hidden');
     }
 
     function setLanguage(lang) {
@@ -911,7 +1017,8 @@
     let viewportArena = { x: 40, y: 80, w: 800, h: 500 };
     let worldBounds = { x: 40, y: 80, w: 800, h: 500 };
     let worldScale = 1; // world-to-viewport scale (1 / (totalPlayers / 4))
-    let userZoom = 1;   // unlimited mouse wheel zoom centered on self
+    let userZoom = 1;   // unlimited mouse wheel zoom centered on active focus
+    let cameraFocusMode = 'player'; // 'player' | 'orb' (AI mode left-click toggle, keeps userZoom)
     let players = [];
     let orb = null;
     let fakeOrb = null;
@@ -947,19 +1054,40 @@
         || null;
     }
 
+    function getActiveCameraTarget() {
+      if (gameMode === 'ai' && cameraFocusMode === 'orb' && orb) {
+        return { x: orb.x, y: orb.y };
+      }
+      const focus = getSelfFocusPlayer();
+      if (focus) return { x: focus.x, y: focus.y };
+      return {
+        x: worldBounds.x + worldBounds.w / 2,
+        y: worldBounds.y + worldBounds.h / 2
+      };
+    }
+
     function getCameraTransform() {
       const totalAliveOrStart = Math.max(1, players.length);
       const effectiveScale = worldScale * userZoom;
-      const focus = getSelfFocusPlayer();
+      const target = getActiveCameraTarget();
       const targetScreenX = viewportArena.x + viewportArena.w / 2;
       const targetScreenY = viewportArena.y + viewportArena.h / 2;
-      const focusWorldX = focus ? focus.x : (worldBounds.x + worldBounds.w / 2);
-      const focusWorldY = focus ? focus.y : (worldBounds.y + worldBounds.h / 2);
+      const focusWorldX = target.x;
+      const focusWorldY = target.y;
 
       const offsetX = targetScreenX - focusWorldX * effectiveScale;
       const offsetY = targetScreenY - focusWorldY * effectiveScale;
       return { scale: effectiveScale, offsetX, offsetY, count: totalAliveOrStart };
     }
+
+    canvas.addEventListener('mousedown', e => {
+      if (e.button !== 0) return;
+      if (gameMode !== 'ai') return;
+      if (gameState !== 'playing' && gameState !== 'countdown') return;
+      cameraFocusMode = cameraFocusMode === 'player' ? 'orb' : 'player';
+      playClickSound();
+      updateHud();
+    });
 
     window.addEventListener('wheel', e => {
       if (gameState !== 'playing' && gameState !== 'countdown') return;
@@ -1094,6 +1222,7 @@
       hitstopTimer = 0;
       shakePower = 0;
       userZoom = 1;
+      cameraFocusMode = 'player';
 
       const tCount = Math.max(2, Math.min(100, cfg.teamCount || 2));
       const tSize = tCount > 8 ? 1 : Math.max(1, Math.min(3, cfg.teamSize || 1));
@@ -1230,6 +1359,7 @@
       activeRecording.frames.push({
         time: matchTime,
         arenaNorm: getNormalizedArenaBounds(),
+        cameraFocusMode,
         cameraNorm: {
           scale: cam.scale,
           offsetX: cam.offsetX / vw,
@@ -1998,6 +2128,9 @@
 
       const statusEl = document.getElementById('hudSkillStatus');
       const pills = [];
+      if (gameMode === 'ai') {
+        pills.push(`<span class="text-sky-300">${cameraFocusMode === 'orb' ? t('camOrb') : t('camPlayer')}</span>`);
+      }
       if (orb && orb.lagActive) pills.push(`<span class="text-purple-300">${t('lagActive')}</span>`);
       if (fakeOrb) pills.push(`<span class="text-purple-300">${t('cloneActive')}</span>`);
       if (players.some(p => p.alive && p.magnetArmed)) pills.push(`<span class="text-amber-300">${t('magnetArmed')}</span>`);
@@ -2307,7 +2440,7 @@
       ctx.globalAlpha = 1;
 
       if (gameState === 'countdown') {
-        const focus = getSelfFocusPlayer();
+        const focus = getActiveCameraTarget();
         const cdX = focus ? focus.x : (worldBounds.x + worldBounds.w / 2);
         const cdY = focus ? (focus.y - 54) : (worldBounds.y + worldBounds.h / 2 - 48);
         ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
@@ -2347,11 +2480,29 @@
         w: (rArena.w ?? rArena.viewportW ?? 0.92) * w,
         h: (rArena.h ?? rArena.viewportH ?? 0.78) * h
       };
+      const baseScale = rArena.worldScale || 1;
+      const recordedZoom = (frame.cameraNorm && frame.cameraNorm.scale && baseScale > 0)
+        ? (frame.cameraNorm.scale / baseScale)
+        : 1;
       const rCam = frame.cameraNorm || {
-        scale: rArena.worldScale || 1,
+        scale: baseScale,
         offsetX: 0,
         offsetY: 0
       };
+
+      let camScale = rCam.scale || baseScale || 1;
+      let camOffsetX = (rCam.offsetX || 0) * w;
+      let camOffsetY = (rCam.offsetY || 0) * h;
+
+      if (gameMode === 'ai' && cameraFocusMode === 'orb' && frame.orb) {
+        camScale = baseScale * recordedZoom;
+        const orbWorldX = frame.orb.x * w;
+        const orbWorldY = frame.orb.y * h;
+        const centerScreenX = rViewport.x + rViewport.w / 2;
+        const centerScreenY = rViewport.y + rViewport.h / 2;
+        camOffsetX = centerScreenX - orbWorldX * camScale;
+        camOffsetY = centerScreenY - orbWorldY * camScale;
+      }
 
       ctx.save();
       if (frame.shake > 0.2) {
@@ -2368,14 +2519,14 @@
       ctx.roundRect(rViewport.x, rViewport.y, rViewport.w, rViewport.h, 18);
       ctx.clip();
 
-      ctx.translate(rCam.offsetX * w, rCam.offsetY * h);
-      ctx.scale(rCam.scale || 1, rCam.scale || 1);
+      ctx.translate(camOffsetX, camOffsetY);
+      ctx.scale(camScale, camScale);
 
       ctx.fillStyle = '#0b1326';
       ctx.fillRect(rWorld.x, rWorld.y, rWorld.w, rWorld.h);
 
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-      ctx.lineWidth = 1 / Math.max(0.1, rCam.scale || 1);
+      ctx.lineWidth = 1 / Math.max(0.1, camScale);
       const gridStep = 48;
       for (let gx = rWorld.x + gridStep; gx < rWorld.x + rWorld.w; gx += gridStep) {
         ctx.beginPath();
@@ -2391,7 +2542,7 @@
       }
 
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-      ctx.lineWidth = 3 / Math.max(0.1, rCam.scale || 1);
+      ctx.lineWidth = 3 / Math.max(0.1, camScale);
       ctx.strokeRect(rWorld.x, rWorld.y, rWorld.w, rWorld.h);
 
       if (savedReplay && Array.isArray(savedReplay.movementLog)) {
