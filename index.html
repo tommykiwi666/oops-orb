@@ -1203,6 +1203,9 @@
     window.addEventListener('keyup', e => {
       keys[e.code] = false;
     });
+    window.addEventListener('blur', () => {
+      Object.keys(keys).forEach(k => { keys[k] = false; });
+    });
 
     function resizeCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1248,6 +1251,10 @@
     function startMatch(mode) {
       ensureAudio();
       playClickSound();
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      Object.keys(keys).forEach(k => { keys[k] = false; });
       gameMode = mode;
       let teamCount = mode === 'ai'
         ? Math.max(2, Math.min(100, Math.floor(Number(document.getElementById('aiTeamCount').value) || 2)))
@@ -2325,26 +2332,26 @@
       ctx.roundRect(viewportArena.x, viewportArena.y, viewportArena.w, viewportArena.h, 18);
       ctx.clip();
 
+      // Subtle grid spanning the entire fixed rounded arena
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      const gridStep = 48;
+      for (let gx = viewportArena.x + gridStep; gx < viewportArena.x + viewportArena.w; gx += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(gx, viewportArena.y);
+        ctx.lineTo(gx, viewportArena.y + viewportArena.h);
+        ctx.stroke();
+      }
+      for (let gy = viewportArena.y + gridStep; gy < viewportArena.y + viewportArena.h; gy += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(viewportArena.x, gy);
+        ctx.lineTo(viewportArena.x + viewportArena.w, gy);
+        ctx.stroke();
+      }
+
       // World-to-screen transform: scaled by (4 / totalPlayers) and userZoom, centered on self
       ctx.translate(cam.offsetX, cam.offsetY);
       ctx.scale(cam.scale, cam.scale);
-
-      // Subtle scrolling grid inside the fixed rounded arena (no inner shrinking border)
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-      ctx.lineWidth = 1 / Math.max(0.1, cam.scale);
-      const gridStep = 48;
-      for (let gx = worldBounds.x + gridStep; gx < worldBounds.x + worldBounds.w; gx += gridStep) {
-        ctx.beginPath();
-        ctx.moveTo(gx, worldBounds.y);
-        ctx.lineTo(gx, worldBounds.y + worldBounds.h);
-        ctx.stroke();
-      }
-      for (let gy = worldBounds.y + gridStep; gy < worldBounds.y + worldBounds.h; gy += gridStep) {
-        ctx.beginPath();
-        ctx.moveTo(worldBounds.x, gy);
-        ctx.lineTo(worldBounds.x + worldBounds.w, gy);
-        ctx.stroke();
-      }
 
       afterimages.forEach(a => {
         ctx.globalAlpha = Math.max(0, a.alpha);
@@ -2617,25 +2624,25 @@
       ctx.roundRect(rViewport.x, rViewport.y, rViewport.w, rViewport.h, 18);
       ctx.clip();
 
+      // Subtle grid spanning the entire fixed rounded arena
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1;
+      const gridStep = 48;
+      for (let gx = rViewport.x + gridStep; gx < rViewport.x + rViewport.w; gx += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(gx, rViewport.y);
+        ctx.lineTo(gx, rViewport.y + rViewport.h);
+        ctx.stroke();
+      }
+      for (let gy = rViewport.y + gridStep; gy < rViewport.y + rViewport.h; gy += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(rViewport.x, gy);
+        ctx.lineTo(rViewport.x + rViewport.w, gy);
+        ctx.stroke();
+      }
+
       ctx.translate(camOffsetX, camOffsetY);
       ctx.scale(camScale, camScale);
-
-      // Subtle scrolling grid inside the fixed rounded arena (no inner shrinking border)
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
-      ctx.lineWidth = 1 / Math.max(0.1, camScale);
-      const gridStep = 48;
-      for (let gx = rWorld.x + gridStep; gx < rWorld.x + rWorld.w; gx += gridStep) {
-        ctx.beginPath();
-        ctx.moveTo(gx, rWorld.y);
-        ctx.lineTo(gx, rWorld.y + rWorld.h);
-        ctx.stroke();
-      }
-      for (let gy = rWorld.y + gridStep; gy < rWorld.y + rWorld.h; gy += gridStep) {
-        ctx.beginPath();
-        ctx.moveTo(rWorld.x, gy);
-        ctx.lineTo(rWorld.x + rWorld.w, gy);
-        ctx.stroke();
-      }
 
       if (savedReplay && Array.isArray(savedReplay.movementLog)) {
         savedReplay.movementLog.forEach(track => {
