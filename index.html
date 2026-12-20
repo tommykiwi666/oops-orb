@@ -114,7 +114,7 @@
     <div class="glass-panel px-4 py-1.5 rounded-2xl flex items-center gap-4 text-xs sm:text-sm font-bold shadow-lg">
       <div class="flex items-center gap-1.5 text-sky-400">
         <span class="w-2.5 h-2.5 rounded-full bg-sky-400 inline-block"></span>
-        <span data-i18n="alive">Alive</span>: <span id="hudTotalAlive">2</span>
+        <span data-i18n="blue">Blue</span>: <span id="hudBlueAlive">1</span>
       </div>
       <div class="h-4 w-px bg-slate-600/70"></div>
       <div class="flex items-center gap-2 text-amber-300 font-extrabold">
@@ -123,8 +123,9 @@
         <span class="text-slate-200"><span data-i18n="hits">Hits</span>: <span id="hudHits">0</span></span>
       </div>
       <div class="h-4 w-px bg-slate-600/70"></div>
-      <div class="flex items-center gap-1.5 text-emerald-400">
-        <span data-i18n="teamsLeft">Teams</span>: <span id="hudTeamsAlive">2</span>
+      <div class="flex items-center gap-1.5 text-rose-400">
+        <span data-i18n="red">Red</span>: <span id="hudRedAlive">1</span>
+        <span class="w-2.5 h-2.5 rounded-full bg-rose-400 inline-block"></span>
       </div>
     </div>
     <div id="hudSkillStatus" class="hidden glass-panel px-3 py-1 rounded-xl text-[11px] font-semibold text-slate-200 flex items-center gap-3"></div>
@@ -178,15 +179,15 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="teamCount">Teams (1–8)</label>
-            <input id="aiTeamCount" type="number" min="1" max="8" value="2" onchange="renderAiLevelControls()" oninput="renderAiLevelControls()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-sky-400" />
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="teamCount">Teams (2–100)</label>
+            <input id="aiTeamCount" type="number" min="2" max="100" value="2" onchange="renderAiLevelControls()" oninput="renderAiLevelControls()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-sky-400" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="teamSize">Players / Team (1–3)</label>
             <input id="aiTeamSize" type="number" min="1" max="3" value="1" onchange="renderAiLevelControls()" oninput="renderAiLevelControls()" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-sky-400" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="yourSkill">Your Skill</label>
+            <label class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="yourSkill">Your Skill (Blue)</label>
             <select id="aiPlayerSkill" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm font-bold text-white outline-none focus:border-sky-400">
               <option value="Random" data-i18n="skillRandom">Random</option>
               <option value="Dash" data-i18n="skillDash">Dash</option>
@@ -197,10 +198,12 @@
           </div>
         </div>
 
+        <!-- Skill description quick hint -->
         <div class="text-[11px] text-slate-300 bg-slate-900/60 border border-slate-800 rounded-xl px-3 py-2 mb-4" id="aiSkillDesc"></div>
 
-        <div class="max-h-56 overflow-y-auto nice-scroll pr-1 space-y-2 mb-5">
-          <div class="text-xs font-extrabold text-amber-300 mb-1" data-i18n="teamAiLevelsTitle">Team AI Levels (0–100)</div>
+        <!-- Team AI Levels container -->
+        <div class="max-h-56 overflow-y-auto nice-scroll pr-1 mb-5">
+          <div class="text-xs font-extrabold text-amber-300 mb-2" data-i18n="teamAiLevelsTitle">Team AI Levels (0–100)</div>
           <div id="teamAiLevelsList" class="space-y-2"></div>
         </div>
 
@@ -340,8 +343,23 @@
 
   <script>
     // =========================================================================
-    // 1. TRANSLATIONS (English Default / Traditional Chinese 繁中)
+    // 1. TRANSLATIONS & TEAM PALETTE
     // =========================================================================
+    const TEAM_COLORS = [
+      { id: 'blue', nameEn: 'Blue', nameZh: '藍隊', hex: '#38bdf8', dark: '#0284c7', rgba: '56, 189, 248' },
+      { id: 'red', nameEn: 'Red', nameZh: '紅隊', hex: '#fb7185', dark: '#e11d48', rgba: '251, 113, 133' },
+      { id: 'emerald', nameEn: 'Emerald', nameZh: '綠隊', hex: '#34d399', dark: '#059669', rgba: '52, 211, 153' },
+      { id: 'amber', nameEn: 'Amber', nameZh: '黃隊', hex: '#fbbf24', dark: '#d97706', rgba: '251, 191, 36' },
+      { id: 'purple', nameEn: 'Purple', nameZh: '紫隊', hex: '#c084fc', dark: '#9333ea', rgba: '192, 132, 252' },
+      { id: 'orange', nameEn: 'Orange', nameZh: '橘隊', hex: '#fb923c', dark: '#ea580c', rgba: '251, 146, 60' },
+      { id: 'cyan', nameEn: 'Cyan', nameZh: '青隊', hex: '#22d3ee', dark: '#0891b2', rgba: '34, 211, 238' },
+      { id: 'pink', nameEn: 'Pink', nameZh: '粉隊', hex: '#f472b6', dark: '#db2777', rgba: '244, 114, 182' }
+    ];
+
+    function getTeamInfo(teamId) {
+      return TEAM_COLORS.find(t => t.id === teamId) || TEAM_COLORS[0];
+    }
+
     const I18N = {
       en: {
         setting: "Setting",
@@ -353,21 +371,21 @@
         sfxVolume: "SFX Volume",
         playWithAI: "Play with AI",
         twoPlayer: "2 Player",
-        teamCount: "Teams (1–8)",
+        teamCount: "Teams (2–100)",
         teamSize: "Players / Team (1–3)",
-        teamAiLevelsTitle: "Team AI Levels (0–100)",
-        teamLabel: "Team",
-        yourSkill: "Your Skill",
+        yourSkill: "Your Skill (Blue)",
         skill: "Skill",
         skillRandom: "Random",
         skillDash: "Dash",
         skillMagnet: "Magnet Ball",
         skillLag: "Lag",
         skillClone: "Clone",
+        teamAiLevelsTitle: "Team AI Levels (0–100)",
+        teamLabel: "Team",
         startBtn: "Start!",
         playAgain: "Play Again",
-        alive: "Alive",
-        teamsLeft: "Teams",
+        blue: "Blue",
+        red: "Red",
         blueP1: "Blue Team (1P)",
         redP2: "Red Team (2P)",
         p1Label: "1P",
@@ -377,14 +395,13 @@
         hits: "Hits",
         you: "YOU",
         teamWins: "{team} Wins!",
-        blueWins: "Blue Team Wins!",
-        redWins: "Red Team Wins!",
         victoryStats: "Max Speed: {speed}x  ·  Total Hits: {hits}",
         ready: "RDY",
         magnetArmed: "🧲 Magnet Armed",
         lagArmed: "👾 Lag Armed",
         lagActive: "👾 Lag Active",
         cloneArmed: "👥 Clone Armed",
+        cloneActive: "👥 Fake Orb Active",
         keybindings: "Keybindings",
         resetKeys: "Reset Keys",
         pressAnyKey: "Press any key... (Esc to cancel)",
@@ -399,9 +416,9 @@
         restart: "Restart",
         exitReplay: "Exit Replay",
         descDash: "Dash (CD 5s): Surge forward 5 body diameters in your movement direction.",
-        descMagnet: "Magnet Ball (CD 10s): After next opponent hit, chases your team 1s then reverses to a random opponent.",
+        descMagnet: "Magnet Ball (CD 10s): After next hit, chases your team 1s then reverses to a random opponent.",
         descLag: "Lag (CD 10s): On your next hit, orb blinks 0.2s visible every 0.5s until an opponent hits it.",
-        descClone: "Clone (CD 10s): On your next hit, splits off a 2x-speed fake orb toward another enemy until the real orb is parried.",
+        descClone: "Clone (CD 10s): Next hit splits a 2x-speed semi-transparent fake orb toward another enemy; feint only until real orb is parried again.",
         descRandom: "Random: Picks one of Dash, Magnet Ball, Lag, or Clone when the match starts."
       },
       zh: {
@@ -414,21 +431,21 @@
         sfxVolume: "音效音量",
         playWithAI: "對戰 AI",
         twoPlayer: "雙人對戰",
-        teamCount: "隊伍數 (1–8)",
+        teamCount: "隊伍數 (2–100)",
         teamSize: "每隊人數 (1–3)",
-        teamAiLevelsTitle: "各隊整隊 AI 等級 (0–100)",
-        teamLabel: "隊伍",
-        yourSkill: "你的技能",
+        yourSkill: "你的技能 (藍隊)",
         skill: "技能",
         skillRandom: "隨機",
         skillDash: "衝刺 (Dash)",
         skillMagnet: "磁力球 (Magnet Ball)",
         skillLag: "閃現 (Lag)",
         skillClone: "分身假球 (Clone)",
+        teamAiLevelsTitle: "各隊整隊 AI 等級 (0–100)",
+        teamLabel: "隊伍",
         startBtn: "開始！",
         playAgain: "再玩一次",
-        alive: "存活",
-        teamsLeft: "剩餘隊伍",
+        blue: "藍隊",
+        red: "紅隊",
         blueP1: "藍隊 (1P)",
         redP2: "紅隊 (2P)",
         p1Label: "1P",
@@ -437,15 +454,14 @@
         attack: "攻擊",
         hits: "反彈",
         you: "你",
-        teamWins: "{team} 獲勝！",
-        blueWins: "藍隊獲勝！",
-        redWins: "紅隊獲勝！",
+        teamWins: "{team}獲勝！",
         victoryStats: "最高球速：{speed}x  ·  總反彈：{hits}",
         ready: "就緒",
         magnetArmed: "🧲 磁力就緒",
         lagArmed: "👾 閃現就緒",
         lagActive: "👾 閃現干擾中",
         cloneArmed: "👥 分身就緒",
+        cloneActive: "👥 假球飛行中",
         keybindings: "按鍵設定",
         resetKeys: "重置按鍵",
         pressAnyKey: "請按任意鍵... (按 Esc 取消)",
@@ -460,9 +476,9 @@
         restart: "重播",
         exitReplay: "離開回放",
         descDash: "衝刺 (CD 5s)：向移動方向快速突進 5 個身體直徑。",
-        descMagnet: "磁力球 (CD 10s)：下次對手打到球後，先追我方 1 秒，再突然折返追隨機對手。",
-        descLag: "閃現 (CD 10s)：自己打到球後，球每 0.5 秒顯示 0.2 秒，直到對手打到球時解除。",
-        descClone: "分身假球 (CD 10s)：下次打到球時分裂出 2 倍速半透明假球飛向另一名敵人（無傷害），直到真球再次被反彈。",
+        descMagnet: "磁力球 (CD 10s)：擊球後先追我方 1 秒，再突然折返追隨機敵人。",
+        descLag: "閃現 (CD 10s)：自己打到球後，球每 0.5 秒顯示 0.2 秒，直到敵人打到球時解除。",
+        descClone: "分身假球 (CD 10s)：下次自己打到球時，分裂出半透明假球以 2 倍球速飛向另一名敵人（碰到不扣血、只播虛晃音效與特效），直到真球再次被反彈才消失。",
         descRandom: "隨機：開局時從衝刺、磁力球、閃現、分身假球中隨機抽取一招。"
       }
     };
@@ -651,6 +667,7 @@
     function updateSkillDesc() {
       const sel = document.getElementById('aiPlayerSkill').value;
       const box = document.getElementById('aiSkillDesc');
+      if (!box) return;
       if (sel === 'Dash') box.textContent = t('descDash');
       else if (sel === 'Magnet Ball') box.textContent = t('descMagnet');
       else if (sel === 'Lag') box.textContent = t('descLag');
@@ -716,10 +733,11 @@
       playTone(500, 1200, 0.22, 'square', 0.14);
     }
     function playLagSound() { playTone(220, 95, 0.16, 'square', 0.16); }
-    function playCloneArmSound() { playTone(520, 780, 0.14, 'triangle', 0.16); }
-    function playCloneFeintSound() {
-      playTone(680, 260, 0.2, 'triangle', 0.18);
-      playTone(340, 520, 0.14, 'sine', 0.12);
+    function playCloneArmSound() { playTone(520, 880, 0.16, 'triangle', 0.18); }
+    function playCloneSpawnSound() { playTone(760, 1240, 0.14, 'sine', 0.2); }
+    function playFeintSound() {
+      playTone(1180, 540, 0.12, 'sine', 0.2);
+      playTone(660, 990, 0.15, 'triangle', 0.16);
     }
     function playElimSound() {
       playTone(180, 50, 0.3, 'sawtooth', 0.28);
@@ -733,24 +751,9 @@
     }
 
     // =========================================================================
-    // 3. MENU & AI LEVEL CONFIGURATION (1–8 TEAMS, 1–3 PLAYERS PER TEAM)
+    // 3. MENU & MULTI-TEAM AI LEVEL CONFIGURATION
     // =========================================================================
-    const TEAM_COLORS = [
-      { id: 'blue',   nameEn: 'Blue',   nameZh: '藍隊', hex: '#38bdf8', dark: '#0284c7', rgba: '56, 189, 248' },
-      { id: 'red',    nameEn: 'Red',    nameZh: '紅隊', hex: '#fb7185', dark: '#e11d48', rgba: '251, 113, 133' },
-      { id: 'green',  nameEn: 'Green',  nameZh: '綠隊', hex: '#34d399', dark: '#059669', rgba: '52, 211, 153' },
-      { id: 'amber',  nameEn: 'Amber',  nameZh: '黃隊', hex: '#fbbf24', dark: '#d97706', rgba: '251, 191, 36' },
-      { id: 'purple', nameEn: 'Purple', nameZh: '紫隊', hex: '#c084fc', dark: '#9333ea', rgba: '192, 132, 252' },
-      { id: 'orange', nameEn: 'Orange', nameZh: '橘隊', hex: '#fb923c', dark: '#ea580c', rgba: '251, 146, 60' },
-      { id: 'cyan',   nameEn: 'Cyan',   nameZh: '青隊', hex: '#22d3ee', dark: '#0891b2', rgba: '34, 211, 238' },
-      { id: 'pink',   nameEn: 'Pink',   nameZh: '粉隊', hex: '#f472b6', dark: '#db2777', rgba: '244, 114, 182' }
-    ];
-
-    function getTeamInfo(teamId) {
-      return TEAM_COLORS.find(tc => tc.id === teamId) || TEAM_COLORS[0];
-    }
-
-    let teamAiLevels = [50, 50, 50, 50, 50, 50, 50, 50];
+    let teamAiLevels = [50, 50];
 
     function openAiSetup() {
       playClickSound();
@@ -780,14 +783,29 @@
       if (!countEl || !sizeEl) return;
 
       let teamCount = Math.floor(Number(countEl.value));
-      if (isNaN(teamCount) || teamCount < 1) teamCount = 1;
-      if (teamCount > 8) teamCount = 8;
+      if (isNaN(teamCount) || teamCount < 2) teamCount = 2;
+      if (teamCount > 100) teamCount = 100;
       if (Number(countEl.value) !== teamCount) countEl.value = String(teamCount);
+
+      if (teamCount > 8) {
+        sizeEl.max = "1";
+        sizeEl.disabled = true;
+        sizeEl.value = "1";
+      } else {
+        sizeEl.max = "3";
+        sizeEl.disabled = false;
+      }
 
       let teamSize = Math.floor(Number(sizeEl.value));
       if (isNaN(teamSize) || teamSize < 1) teamSize = 1;
-      if (teamSize > 3) teamSize = 3;
+      if (teamCount > 8) {
+        teamSize = 1;
+      } else if (teamSize > 3) {
+        teamSize = 3;
+      }
       if (Number(sizeEl.value) !== teamSize) sizeEl.value = String(teamSize);
+
+      while (teamAiLevels.length < teamCount) teamAiLevels.push(50);
 
       const list = document.getElementById('teamAiLevelsList');
       if (!list) return;
@@ -805,42 +823,52 @@
       }
     }
 
-    function createTeamLevelRow(label, initialVal, hexColor, onChange) {
+    function createTeamLevelRow(label, initialVal, colorHex, onChange) {
       const row = document.createElement('div');
       row.className = "flex items-center gap-3 bg-slate-900/75 border border-slate-800 rounded-xl px-3 py-2";
 
       const dot = document.createElement('span');
-      dot.className = "w-3 h-3 rounded-full shrink-0";
-      dot.style.backgroundColor = hexColor;
+      dot.className = "w-2.5 h-2.5 rounded-full shrink-0";
+      dot.style.backgroundColor = colorHex;
 
       const lbl = document.createElement('span');
-      lbl.className = "text-xs font-bold w-32 shrink-0 text-slate-200";
+      lbl.className = "text-xs font-bold w-28 shrink-0 text-slate-200 truncate";
       lbl.textContent = label;
 
-      const input = document.createElement('input');
-      input.type = 'number';
-      input.min = 0;
-      input.max = 100;
-      input.value = initialVal;
-      input.className = "flex-1 rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1 text-xs font-mono font-bold text-white outline-none focus:border-sky-400";
+      const slider = document.createElement('input');
+      slider.type = 'range';
+      slider.min = 0;
+      slider.max = 100;
+      slider.value = initialVal;
+      slider.className = "flex-1 cursor-pointer";
 
-      input.oninput = () => {
-        let v = Math.floor(Number(input.value));
+      const numInput = document.createElement('input');
+      numInput.type = 'number';
+      numInput.min = 0;
+      numInput.max = 100;
+      numInput.value = initialVal;
+      numInput.className = "w-16 rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs font-mono font-extrabold text-white text-right outline-none focus:border-sky-400";
+
+      const commitVal = raw => {
+        let v = Math.floor(Number(raw));
         if (isNaN(v) || v < 0) v = 0;
         if (v > 100) v = 100;
+        slider.value = String(v);
+        numInput.value = String(v);
         onChange(v);
       };
-      input.onchange = () => {
-        let v = Math.floor(Number(input.value));
-        if (isNaN(v) || v < 0) v = 0;
-        if (v > 100) v = 100;
-        input.value = String(v);
-        onChange(v);
+
+      slider.oninput = () => commitVal(slider.value);
+      numInput.oninput = () => {
+        if (numInput.value === '') return;
+        commitVal(numInput.value);
       };
+      numInput.onchange = () => commitVal(numInput.value);
 
       row.appendChild(dot);
       row.appendChild(lbl);
-      row.appendChild(input);
+      row.appendChild(slider);
+      row.appendChild(numInput);
       return row;
     }
 
@@ -879,7 +907,11 @@
       speed: 1.0
     };
 
-    let arena = { x: 40, y: 80, w: 800, h: 500 };
+    // viewportArena: fixed screen-space box on page; worldBounds: logical arena scaled by (totalPlayers / 4)
+    let viewportArena = { x: 40, y: 80, w: 800, h: 500 };
+    let worldBounds = { x: 40, y: 80, w: 800, h: 500 };
+    let worldScale = 1; // world-to-viewport scale (1 / (totalPlayers / 4))
+    let userZoom = 1;   // unlimited mouse wheel zoom centered on self
     let players = [];
     let orb = null;
     let fakeOrb = null;
@@ -888,6 +920,53 @@
     let afterimages = [];
     let totalHits = 0;
     let maxSpeedMult = 1;
+
+    function computeWorldMetrics(totalPlayersCount) {
+      const count = Math.max(1, totalPlayersCount || 1);
+      const mapExpansion = Math.max(0.25, count / 4);
+      worldScale = 1 / mapExpansion;
+      const baseW = Math.max(260, viewportArena.w);
+      const baseH = Math.max(220, viewportArena.h);
+      const worldW = baseW * mapExpansion;
+      const worldH = baseH * mapExpansion;
+      const cx = viewportArena.x + viewportArena.w / 2;
+      const cy = viewportArena.y + viewportArena.h / 2;
+      worldBounds = {
+        x: cx - worldW / 2,
+        y: cy - worldH / 2,
+        w: worldW,
+        h: worldH
+      };
+    }
+
+    function getSelfFocusPlayer() {
+      return players.find(p => p.alive && p.control === 'human1')
+        || players.find(p => p.control === 'human1')
+        || players.find(p => p.alive)
+        || players[0]
+        || null;
+    }
+
+    function getCameraTransform() {
+      const totalAliveOrStart = Math.max(1, players.length);
+      const effectiveScale = worldScale * userZoom;
+      const focus = getSelfFocusPlayer();
+      const targetScreenX = viewportArena.x + viewportArena.w / 2;
+      const targetScreenY = viewportArena.y + viewportArena.h / 2;
+      const focusWorldX = focus ? focus.x : (worldBounds.x + worldBounds.w / 2);
+      const focusWorldY = focus ? focus.y : (worldBounds.y + worldBounds.h / 2);
+
+      const offsetX = targetScreenX - focusWorldX * effectiveScale;
+      const offsetY = targetScreenY - focusWorldY * effectiveScale;
+      return { scale: effectiveScale, offsetX, offsetY, count: totalAliveOrStart };
+    }
+
+    window.addEventListener('wheel', e => {
+      if (gameState !== 'playing' && gameState !== 'countdown') return;
+      e.preventDefault();
+      const factor = Math.exp(-e.deltaY * 0.0014);
+      userZoom = Math.max(0.02, userZoom * factor);
+    }, { passive: false });
 
     const keys = {};
     window.addEventListener('keydown', e => {
@@ -929,10 +1008,13 @@
       const padX = Math.max(20, Math.min(64, w * 0.05));
       const padTop = 74;
       const padBottom = 78;
-      arena.x = padX;
-      arena.y = padTop;
-      arena.w = Math.max(260, w - padX * 2);
-      arena.h = Math.max(220, h - padTop - padBottom);
+      viewportArena = {
+        x: padX,
+        y: padTop,
+        w: Math.max(260, w - padX * 2),
+        h: Math.max(220, h - padTop - padBottom)
+      };
+      computeWorldMetrics(players.length > 0 ? players.length : 4);
     }
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
@@ -959,12 +1041,13 @@
       ensureAudio();
       playClickSound();
       gameMode = mode;
-      const teamCount = mode === 'ai'
-        ? Math.max(1, Math.min(8, Math.floor(Number(document.getElementById('aiTeamCount').value) || 2)))
+      let teamCount = mode === 'ai'
+        ? Math.max(2, Math.min(100, Math.floor(Number(document.getElementById('aiTeamCount').value) || 2)))
         : 2;
-      const teamSize = mode === 'ai'
+      let teamSize = mode === 'ai'
         ? Math.max(1, Math.min(3, Math.floor(Number(document.getElementById('aiTeamSize').value) || 1)))
         : 1;
+      if (teamCount > 8) teamSize = 1;
       const p1SkillChoice = mode === 'ai'
         ? document.getElementById('aiPlayerSkill').value
         : document.getElementById('p1SkillSelect').value;
@@ -989,7 +1072,10 @@
     function returnToHome() {
       playClickSound();
       gameState = 'menu';
+      fakeOrb = null;
+      fakeEffects = [];
       document.getElementById('victoryScreen').classList.add('hidden');
+      document.getElementById('replayHud').classList.add('hidden');
       document.getElementById('hud').classList.add('hidden');
       document.getElementById('bottomHud').classList.add('hidden');
       document.getElementById('btnInGameMenu').classList.add('hidden');
@@ -1007,32 +1093,33 @@
       matchTime = 0;
       hitstopTimer = 0;
       shakePower = 0;
+      userZoom = 1;
 
-      const tCount = cfg.teamCount || 2;
-      const cx = arena.x + arena.w / 2;
-      const cy = arena.y + arena.h / 2;
+      const tCount = Math.max(2, Math.min(100, cfg.teamCount || 2));
+      const tSize = tCount > 8 ? 1 : Math.max(1, Math.min(3, cfg.teamSize || 1));
+      computeWorldMetrics(tCount * tSize);
+
+      const cx = worldBounds.x + worldBounds.w / 2;
+      const cy = worldBounds.y + worldBounds.h / 2;
 
       for (let ti = 0; ti < tCount; ti++) {
         const tc = TEAM_COLORS[ti % TEAM_COLORS.length];
         const teamLv = cfg.teamAiLevels ? (cfg.teamAiLevels[ti] ?? 50) : 50;
 
         let baseX, baseY;
-        if (tCount === 1) {
-          baseX = arena.x + arena.w * 0.25;
-          baseY = cy;
-        } else if (tCount === 2) {
-          baseX = ti === 0 ? arena.x + arena.w * 0.2 : arena.x + arena.w * 0.8;
+        if (tCount === 2) {
+          baseX = ti === 0 ? worldBounds.x + worldBounds.w * 0.2 : worldBounds.x + worldBounds.w * 0.8;
           baseY = cy;
         } else {
           const angle = Math.PI + (ti / tCount) * Math.PI * 2;
-          baseX = cx + Math.cos(angle) * (arena.w * 0.36);
-          baseY = cy + Math.sin(angle) * (arena.h * 0.34);
+          baseX = cx + Math.cos(angle) * (worldBounds.w * 0.36);
+          baseY = cy + Math.sin(angle) * (worldBounds.h * 0.34);
         }
 
-        for (let i = 0; i < cfg.teamSize; i++) {
-          const offsetY = (i - (cfg.teamSize - 1) / 2) * 54;
-          const px = clamp(baseX, arena.x + PLAYER_RADIUS + 8, arena.x + arena.w - PLAYER_RADIUS - 8);
-          const py = clamp(baseY + offsetY, arena.y + PLAYER_RADIUS + 8, arena.y + arena.h - PLAYER_RADIUS - 8);
+        for (let i = 0; i < tSize; i++) {
+          const offsetY = (i - (tSize - 1) / 2) * 54;
+          const px = clamp(baseX, worldBounds.x + PLAYER_RADIUS + 8, worldBounds.x + worldBounds.w - PLAYER_RADIUS - 8);
+          const py = clamp(baseY + offsetY, worldBounds.y + PLAYER_RADIUS + 8, worldBounds.y + worldBounds.h - PLAYER_RADIUS - 8);
 
           const isHuman1 = (ti === 0 && i === 0);
           const isHuman2 = (cfg.mode === '2p' && ti === 1 && i === 0);
@@ -1050,6 +1137,10 @@
       countdownTimer = 2.0;
       gameState = 'countdown';
 
+      const vw = Math.max(1, window.innerWidth);
+      const vh = Math.max(1, window.innerHeight);
+      const cam = getCameraTransform();
+
       activeRecording = {
         mode: cfg.mode,
         duration: 0,
@@ -1060,15 +1151,15 @@
           isMainPlayer: p.isMainPlayer,
           points: [{
             time: 0,
-            x: p.x / Math.max(1, window.innerWidth),
-            y: p.y / Math.max(1, window.innerHeight),
+            x: p.x / vw,
+            y: p.y / vh,
             alive: p.alive
           }]
         })),
         orbPath: orb ? [{
           time: 0,
-          x: orb.x / Math.max(1, window.innerWidth),
-          y: orb.y / Math.max(1, window.innerHeight),
+          x: orb.x / vw,
+          y: orb.y / vh,
           color: getOrbColor(),
           visible: !orb.lagActive || orb.lagTimer < 0.2
         }] : []
@@ -1088,25 +1179,42 @@
     function getNormalizedArenaBounds() {
       const w = Math.max(1, window.innerWidth);
       const h = Math.max(1, window.innerHeight);
-      return { x: arena.x / w, y: arena.y / h, w: arena.w / w, h: arena.h / h };
+      return {
+        viewportX: viewportArena.x / w,
+        viewportY: viewportArena.y / h,
+        viewportW: viewportArena.w / w,
+        viewportH: viewportArena.h / h,
+        x: worldBounds.x / w,
+        y: worldBounds.y / h,
+        w: worldBounds.w / w,
+        h: worldBounds.h / h,
+        worldScale
+      };
     }
 
     function recordMatchFrame() {
       if (!activeRecording) return;
       const vw = Math.max(1, window.innerWidth);
       const vh = Math.max(1, window.innerHeight);
+      const cam = getCameraTransform();
       activeRecording.duration = matchTime;
 
       if (Array.isArray(activeRecording.movementLog)) {
         players.forEach((p, idx) => {
-          if (activeRecording.movementLog[idx]) {
-            activeRecording.movementLog[idx].points.push({
-              time: matchTime,
-              x: p.x / vw,
-              y: p.y / vh,
-              alive: p.alive
-            });
+          if (!activeRecording.movementLog[idx]) {
+            activeRecording.movementLog[idx] = {
+              team: p.team,
+              control: p.control,
+              isMainPlayer: p.isMainPlayer,
+              points: []
+            };
           }
+          activeRecording.movementLog[idx].points.push({
+            time: matchTime,
+            x: p.x / vw,
+            y: p.y / vh,
+            alive: p.alive
+          });
         });
       }
       if (orb && Array.isArray(activeRecording.orbPath)) {
@@ -1122,6 +1230,11 @@
       activeRecording.frames.push({
         time: matchTime,
         arenaNorm: getNormalizedArenaBounds(),
+        cameraNorm: {
+          scale: cam.scale,
+          offsetX: cam.offsetX / vw,
+          offsetY: cam.offsetY / vh
+        },
         shake: shakePower,
         players: players.map(p => ({
           team: p.team,
@@ -1136,10 +1249,10 @@
           facingY: p.facingY,
           radius: p.radius,
           alive: p.alive,
-          attackTimer: p.attackTimer,
+          hasAttacked: p.hasAttacked,
+          attackHitboxTimer: p.attackHitboxTimer,
           attackVisualTimer: p.attackVisualTimer,
           attackCooldown: p.attackCooldown,
-          hasAttacked: p.hasAttacked,
           skill: p.skill,
           skillCooldown: p.skillCooldown,
           maxSkillCooldown: skillCooldownOf(p.skill),
@@ -1151,18 +1264,23 @@
         orb: orb ? {
           x: orb.x / vw,
           y: orb.y / vh,
+          vx: orb.vx,
+          vy: orb.vy,
+          speed: orb.speed,
           mult: orb.mult,
           radius: orb.radius,
+          targetId: orb.targetId,
           color: getOrbColor(),
           visible: !orb.lagActive || orb.lagTimer < 0.2,
           lagActive: orb.lagActive,
+          magnetActive: orb.magnetActive,
           respawnPause: orb.respawnPause
         } : null,
         fakeOrb: fakeOrb ? {
           x: fakeOrb.x / vw,
           y: fakeOrb.y / vh,
           radius: fakeOrb.radius,
-          color: fakeOrb.color
+          ownerTeam: fakeOrb.ownerTeam
         } : null,
         fakeEffects: fakeEffects.map(fx => ({
           x: fx.x / vw,
@@ -1181,6 +1299,8 @@
         particles: particles.map(pt => ({
           x: pt.x / vw,
           y: pt.y / vh,
+          vx: pt.vx,
+          vy: pt.vy,
           size: pt.size,
           color: pt.color,
           life: pt.life,
@@ -1292,22 +1412,24 @@
       const cur = Math.max(0, Math.min(dur, replayState.time));
       document.getElementById('replayTimeLabel').textContent = `${cur.toFixed(1)}s / ${dur.toFixed(1)}s`;
       const scrubber = document.getElementById('replayScrubber');
-      if (scrubber) scrubber.value = String(Math.round((cur / dur) * 1000));
-
+      if (scrubber) {
+        scrubber.value = String(Math.round((cur / dur) * 1000));
+      }
       if (frame) {
-        const alivePlayers = frame.players.filter(p => p.alive);
-        const teamsAlive = new Set(alivePlayers.map(p => p.team)).size;
-        document.getElementById('hudTotalAlive').textContent = alivePlayers.length;
-        document.getElementById('hudTeamsAlive').textContent = teamsAlive;
+        const blueAlive = frame.players.filter(p => p.team === 'blue' && p.alive).length;
+        const redAlive = frame.players.filter(p => p.team === 'red' && p.alive).length;
+        document.getElementById('hudBlueAlive').textContent = blueAlive;
+        document.getElementById('hudRedAlive').textContent = redAlive;
         document.getElementById('hudSpeed').textContent = `${frame.orb ? frame.orb.mult.toFixed(2) : '1.00'}x`;
         document.getElementById('hudHits').textContent = frame.totalHits ?? 0;
 
         const statusEl = document.getElementById('hudSkillStatus');
         const pills = [];
         if (frame.orb && frame.orb.lagActive) pills.push(`<span class="text-purple-300">${t('lagActive')}</span>`);
+        if (frame.fakeOrb) pills.push(`<span class="text-purple-300">${t('cloneActive')}</span>`);
         if (frame.players.some(p => p.alive && p.magnetArmed)) pills.push(`<span class="text-amber-300">${t('magnetArmed')}</span>`);
         if (frame.players.some(p => p.alive && p.lagArmed)) pills.push(`<span class="text-fuchsia-300">${t('lagArmed')}</span>`);
-        if (frame.players.some(p => p.alive && p.cloneArmed)) pills.push(`<span class="text-indigo-300">${t('cloneArmed')}</span>`);
+        if (frame.players.some(p => p.alive && p.cloneArmed)) pills.push(`<span class="text-purple-300">${t('cloneArmed')}</span>`);
         if (pills.length > 0) {
           statusEl.classList.remove('hidden');
           statusEl.innerHTML = pills.join('<span class="text-slate-600">·</span>');
@@ -1328,10 +1450,10 @@
         facingY: 0,
         radius: PLAYER_RADIUS,
         alive: true,
-        attackTimer: 0,
+        hasAttacked: false,
+        attackHitboxTimer: 0,
         attackVisualTimer: 0,
         attackCooldown: 0,
-        hasAttacked: false,
         skill,
         skillCooldown: 0,
         magnetArmed: false,
@@ -1341,18 +1463,19 @@
         aiSkillWait: 50 / Math.max(aiLevel, 1),
         aiParryRolled: false,
         aiStrafeDir: Math.random() < 0.5 ? -1 : 1,
-        aiStrafeTimer: 1 + Math.random() * 2
+        aiStrafeTimer: 1 + Math.random() * 2,
+        aiFakeSwingTimer: -1
       };
     }
 
     function spawnOrb(pauseSeconds = 0) {
+      fakeOrb = null;
       const aliveAll = players.filter(p => p.alive);
       if (aliveAll.length === 0) return;
       const target = aliveAll[Math.floor(Math.random() * aliveAll.length)];
-      fakeOrb = null;
       orb = {
-        x: arena.x + arena.w / 2,
-        y: arena.y + arena.h / 2,
+        x: worldBounds.x + worldBounds.w / 2,
+        y: worldBounds.y + worldBounds.h / 2,
         vx: 0,
         vy: 0,
         speed: ORB_BASE_SPEED,
@@ -1386,7 +1509,7 @@
     function triggerAttack(p) {
       if (!p.alive || p.attackCooldown > 0) return;
       p.hasAttacked = true;
-      p.attackTimer = ATTACK_DURATION;
+      p.attackHitboxTimer = ATTACK_DURATION;
       p.attackVisualTimer = ATTACK_DURATION;
       p.attackCooldown = ATTACK_COOLDOWN;
       playSwingSound();
@@ -1399,19 +1522,18 @@
         const dirLen = Math.hypot(p.facingX, p.facingY) || 1;
         const dx = p.facingX / dirLen;
         const dy = p.facingY / dirLen;
-        const tInfo = getTeamInfo(p.team);
         const steps = 8;
         for (let s = 0; s < steps; s++) {
           afterimages.push({
             x: p.x + dx * (dist * s / steps),
             y: p.y + dy * (dist * s / steps),
             radius: p.radius,
-            color: tInfo.hex,
+            color: getTeamInfo(p.team).hex,
             alpha: 0.45 * (1 - s / steps) + 0.12
           });
         }
-        p.x = clamp(p.x + dx * dist, arena.x + p.radius, arena.x + arena.w - p.radius);
-        p.y = clamp(p.y + dy * dist, arena.y + p.radius, arena.y + arena.h - p.radius);
+        p.x = clamp(p.x + dx * dist, worldBounds.x + p.radius, worldBounds.x + worldBounds.w - p.radius);
+        p.y = clamp(p.y + dy * dist, worldBounds.y + p.radius, worldBounds.y + worldBounds.h - p.radius);
         p.vx = dx * MAX_SPEED * 0.85;
         p.vy = dy * MAX_SPEED * 0.85;
         p.skillCooldown = 5;
@@ -1491,8 +1613,8 @@
       particles = particles.filter(pt => pt.life > 0);
 
       fakeEffects.forEach(fx => {
-        fx.radius += dt * 180;
-        fx.alpha -= dt * 2.2;
+        fx.radius += 190 * dt;
+        fx.alpha -= dt * 2.4;
       });
       fakeEffects = fakeEffects.filter(fx => fx.alpha > 0);
 
@@ -1503,7 +1625,9 @@
 
       if (gameState === 'countdown') {
         countdownTimer -= dt;
-        if (countdownTimer <= 0) gameState = 'playing';
+        if (countdownTimer <= 0) {
+          gameState = 'playing';
+        }
         recordMatchFrame();
         updateHud();
         return;
@@ -1521,7 +1645,7 @@
 
       players.forEach(p => {
         if (!p.alive) return;
-        p.attackTimer = Math.max(0, p.attackTimer - dt);
+        p.attackHitboxTimer = Math.max(0, p.attackHitboxTimer - dt);
         p.attackVisualTimer = Math.max(0, p.attackVisualTimer - dt);
         p.attackCooldown = Math.max(0, p.attackCooldown - dt);
         const prevSkillCd = p.skillCooldown;
@@ -1578,8 +1702,8 @@
           }
         }
 
-        p.x = clamp(p.x + p.vx * dt, arena.x + p.radius, arena.x + arena.w - p.radius);
-        p.y = clamp(p.y + p.vy * dt, arena.y + p.radius, arena.y + arena.h - p.radius);
+        p.x = clamp(p.x + p.vx * dt, worldBounds.x + p.radius, worldBounds.x + worldBounds.w - p.radius);
+        p.y = clamp(p.y + p.vy * dt, worldBounds.y + p.radius, worldBounds.y + worldBounds.h - p.radius);
       });
 
       for (let i = 0; i < players.length; i++) {
@@ -1620,6 +1744,13 @@
         p.aiStrafeTimer = 0.8 + Math.random() * 1.4;
       }
 
+      if (p.aiFakeSwingTimer > 0) {
+        p.aiFakeSwingTimer -= dt;
+        if (p.aiFakeSwingTimer <= 0 && p.attackCooldown <= 0) {
+          triggerAttack(p);
+        }
+      }
+
       const ringOuter = ATTACK_OUTER_RADIUS + orb.radius;
       if (isTargeted && dist <= ringOuter) {
         if (!p.aiParryRolled && p.attackCooldown <= 0) {
@@ -1634,35 +1765,16 @@
       }
 
       if (isTargeted) {
-        if (p.attackCooldown > 0) return { x: -dirX, y: -dirY };
+        if (p.attackCooldown > 0) {
+          return { x: -dirX, y: -dirY };
+        }
         return { x: dirX, y: dirY };
       } else {
-        const cx = arena.x + arena.w / 2;
-        const cy = arena.y + arena.h / 2;
-        const toCx = (cx - p.x) / (arena.w * 0.5);
-        const toCy = (cy - p.y) / (arena.h * 0.5);
+        const cx = worldBounds.x + worldBounds.w / 2;
+        const cy = worldBounds.y + worldBounds.h / 2;
+        const toCx = (cx - p.x) / (worldBounds.w * 0.5);
+        const toCy = (cy - p.y) / (worldBounds.h * 0.5);
         return { x: toCx * 0.5 + (-dirY) * p.aiStrafeDir * 0.4, y: toCy * 0.5 + dirX * p.aiStrafeDir * 0.4 };
-      }
-    }
-
-    function updateFakeOrb(dt) {
-      if (!fakeOrb) return;
-      const target = players[fakeOrb.targetId];
-      if (!target || !target.alive) {
-        fakeOrb = null;
-        return;
-      }
-      const dx = target.x - fakeOrb.x;
-      const dy = target.y - fakeOrb.y;
-      const dist = Math.hypot(dx, dy) || 1;
-      fakeOrb.x += (dx / dist) * fakeOrb.speed * dt;
-      fakeOrb.y += (dy / dist) * fakeOrb.speed * dt;
-
-      if (dist <= target.radius + fakeOrb.radius) {
-        fakeEffects.push({ x: target.x, y: target.y, radius: target.radius, alpha: 0.9 });
-        spawnParticles(fakeOrb.x, fakeOrb.y, '#c084fc', 12, 200);
-        playCloneFeintSound();
-        fakeOrb = null;
       }
     }
 
@@ -1711,11 +1823,11 @@
       orb.x += orb.vx * dt;
       orb.y += orb.vy * dt;
 
-      orb.x = clamp(orb.x, arena.x + orb.radius, arena.x + arena.w - orb.radius);
-      orb.y = clamp(orb.y, arena.y + orb.radius, arena.y + arena.h - orb.radius);
+      orb.x = clamp(orb.x, worldBounds.x + orb.radius, worldBounds.x + worldBounds.w - orb.radius);
+      orb.y = clamp(orb.y, worldBounds.y + orb.radius, worldBounds.y + worldBounds.h - orb.radius);
 
       for (const p of players) {
-        if (!p.alive || p.attackTimer <= 0) continue;
+        if (!p.alive || p.attackHitboxTimer <= 0) continue;
         const d = Math.hypot(orb.x - p.x, orb.y - p.y);
         const outerR = ATTACK_OUTER_RADIUS + orb.radius;
         if (d <= outerR && orb.lastHitterTeam !== p.team) {
@@ -1735,14 +1847,58 @@
       }
     }
 
+    function updateFakeOrb(dt) {
+      if (!fakeOrb) return;
+
+      let target = players[fakeOrb.targetId];
+      if (!target || !target.alive) {
+        const enemies = players.filter(p => p.alive && p.team !== fakeOrb.ownerTeam);
+        const fallbackPool = enemies.length > 0 ? enemies : players.filter(p => p.alive);
+        if (fallbackPool.length === 0) {
+          fakeOrb = null;
+          return;
+        }
+        target = fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+        fakeOrb.targetId = players.indexOf(target);
+      }
+
+      const dx = target.x - fakeOrb.x;
+      const dy = target.y - fakeOrb.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      fakeOrb.x += (dx / dist) * fakeOrb.speed * dt;
+      fakeOrb.y += (dy / dist) * fakeOrb.speed * dt;
+
+      fakeOrb.x = clamp(fakeOrb.x, worldBounds.x + fakeOrb.radius, worldBounds.x + worldBounds.w - fakeOrb.radius);
+      fakeOrb.y = clamp(fakeOrb.y, worldBounds.y + fakeOrb.radius, worldBounds.y + worldBounds.h - fakeOrb.radius);
+
+      const d = Math.hypot(fakeOrb.x - target.x, fakeOrb.y - target.y);
+      if (d <= target.radius + fakeOrb.radius - 2) {
+        fakeEffects.push({
+          x: fakeOrb.x,
+          y: fakeOrb.y,
+          radius: fakeOrb.radius,
+          alpha: 0.9
+        });
+        playFeintSound();
+        const otherEnemies = players.filter(p => p.alive && p.team !== fakeOrb.ownerTeam && players.indexOf(p) !== fakeOrb.targetId);
+        const allEnemies = players.filter(p => p.alive && p.team !== fakeOrb.ownerTeam);
+        const nextPool = otherEnemies.length > 0 ? otherEnemies : allEnemies;
+        if (nextPool.length > 0) {
+          const nextEnemy = nextPool[Math.floor(Math.random() * nextPool.length)];
+          fakeOrb.targetId = players.indexOf(nextEnemy);
+        }
+      }
+    }
+
     function deflectOrb(hitter) {
-      hitter.attackTimer = 0;
-      fakeOrb = null; // Clear any active fake orb when the real orb is deflected
+      hitter.attackHitboxTimer = 0;
       orb.lastHitterTeam = hitter.team;
       orb.speed *= 1.05;
       orb.mult *= 1.05;
       totalHits += 1;
       maxSpeedMult = Math.max(maxSpeedMult, orb.mult);
+
+      fakeOrb = null;
 
       if (orb.lagActive) {
         orb.lagActive = false;
@@ -1761,22 +1917,20 @@
         const nextTarget = oppPool[Math.floor(Math.random() * oppPool.length)];
         orb.targetId = players.indexOf(nextTarget);
 
-        // Clone skill: split off a 2x-speed fake orb toward another enemy
         if (hitter.cloneArmed) {
           hitter.cloneArmed = false;
-          const otherOpps = oppPool.filter(p => p !== nextTarget);
-          const fakeTarget = otherOpps.length > 0
-            ? otherOpps[Math.floor(Math.random() * otherOpps.length)]
-            : nextTarget;
+          const otherEnemies = oppPool.filter(p => p !== nextTarget);
+          const cloneTargetPool = otherEnemies.length > 0 ? otherEnemies : oppPool;
+          const cloneTarget = cloneTargetPool[Math.floor(Math.random() * cloneTargetPool.length)];
           fakeOrb = {
             x: orb.x,
             y: orb.y,
             speed: orb.speed * 2,
             radius: orb.radius,
-            targetId: players.indexOf(fakeTarget),
-            color: '#c084fc'
+            ownerTeam: hitter.team,
+            targetId: players.indexOf(cloneTarget)
           };
-          spawnParticles(orb.x, orb.y, '#c084fc', 12, 220);
+          playCloneSpawnSound();
         }
 
         const magnetHolder = oppPool.find(p => p.magnetArmed);
@@ -1790,8 +1944,7 @@
 
       players.forEach(p => p.aiParryRolled = false);
 
-      const hInfo = getTeamInfo(hitter.team);
-      spawnParticles(orb.x, orb.y, hInfo.hex, 14, 240);
+      spawnParticles(orb.x, orb.y, getTeamInfo(hitter.team).hex, 14, 240);
       playParrySound(orb.mult);
       hitstopTimer = Math.min(0.055, 0.018 + orb.mult * 0.004);
       shakePower = Math.min(11, 2.5 + orb.mult * 0.9);
@@ -1799,18 +1952,14 @@
 
     function eliminatePlayer(victim) {
       victim.alive = false;
-      const vInfo = getTeamInfo(victim.team);
-      spawnParticles(victim.x, victim.y, vInfo.hex, 28, 320);
+      spawnParticles(victim.x, victim.y, getTeamInfo(victim.team).hex, 28, 320);
       playElimSound();
       shakePower = 12;
 
-      const aliveTeams = new Set(players.filter(p => p.alive).map(p => p.team));
-      const totalTeamsAtStart = lastMatchConfig ? (lastMatchConfig.teamCount || 2) : 2;
+      const aliveTeams = Array.from(new Set(players.filter(p => p.alive).map(p => p.team)));
 
-      if (aliveTeams.size === 0) {
-        endMatch(victim.team);
-      } else if (aliveTeams.size === 1 && totalTeamsAtStart > 1) {
-        endMatch(Array.from(aliveTeams)[0]);
+      if (aliveTeams.length <= 1) {
+        endMatch(aliveTeams[0] || 'blue');
       } else {
         spawnOrb(2.0);
       }
@@ -1818,20 +1967,16 @@
 
     function endMatch(winnerTeam) {
       gameState = 'victory';
+      fakeOrb = null;
       finalizeMatchRecording();
       playVictorySound();
+      const tInfo = getTeamInfo(winnerTeam);
+      const teamName = currentLang === 'zh' ? tInfo.nameZh : `${tInfo.nameEn} Team`;
       const title = document.getElementById('victoryTitle');
-      const wInfo = getTeamInfo(winnerTeam);
-      if (winnerTeam === 'blue') {
-        title.textContent = t('blueWins');
-      } else if (winnerTeam === 'red') {
-        title.textContent = t('redWins');
-      } else {
-        const wName = currentLang === 'zh' ? wInfo.nameZh : wInfo.nameEn;
-        title.textContent = t('teamWins').replace('{team}', wName);
-      }
+      title.textContent = t('teamWins').replace('{team}', teamName);
       title.className = "title-font text-4xl font-bold mb-2";
-      title.style.color = wInfo.hex;
+      title.style.color = tInfo.hex;
+
       const stats = t('victoryStats')
         .replace('{speed}', maxSpeedMult.toFixed(2))
         .replace('{hits}', totalHits);
@@ -1844,19 +1989,20 @@
     }
 
     function updateHud() {
-      const alivePlayers = players.filter(p => p.alive);
-      const teamsAlive = new Set(alivePlayers.map(p => p.team)).size;
-      document.getElementById('hudTotalAlive').textContent = alivePlayers.length;
-      document.getElementById('hudTeamsAlive').textContent = teamsAlive;
+      const blueAlive = players.filter(p => p.team === 'blue' && p.alive).length;
+      const redAlive = players.filter(p => p.team === 'red' && p.alive).length;
+      document.getElementById('hudBlueAlive').textContent = blueAlive;
+      document.getElementById('hudRedAlive').textContent = redAlive;
       document.getElementById('hudSpeed').textContent = `${orb ? orb.mult.toFixed(2) : '1.00'}x`;
       document.getElementById('hudHits').textContent = totalHits;
 
       const statusEl = document.getElementById('hudSkillStatus');
       const pills = [];
       if (orb && orb.lagActive) pills.push(`<span class="text-purple-300">${t('lagActive')}</span>`);
+      if (fakeOrb) pills.push(`<span class="text-purple-300">${t('cloneActive')}</span>`);
       if (players.some(p => p.alive && p.magnetArmed)) pills.push(`<span class="text-amber-300">${t('magnetArmed')}</span>`);
       if (players.some(p => p.alive && p.lagArmed)) pills.push(`<span class="text-fuchsia-300">${t('lagArmed')}</span>`);
-      if (players.some(p => p.alive && p.cloneArmed)) pills.push(`<span class="text-indigo-300">${t('cloneArmed')}</span>`);
+      if (players.some(p => p.alive && p.cloneArmed)) pills.push(`<span class="text-purple-300">${t('cloneArmed')}</span>`);
       if (pills.length > 0) {
         statusEl.classList.remove('hidden');
         statusEl.innerHTML = pills.join('<span class="text-slate-600">·</span>');
@@ -1899,8 +2045,9 @@
       if (!target) return '#f8fafc';
       if (gameMode === 'ai') {
         return target.isMainPlayer ? '#22c55e' : '#f8fafc';
+      } else {
+        return target.team === 'blue' ? '#ef4444' : '#3b82f6';
       }
-      return target.team === 'blue' ? '#ef4444' : '#3b82f6';
     }
 
     function render() {
@@ -1913,36 +2060,57 @@
         return;
       }
 
+      const cam = getCameraTransform();
+
       ctx.save();
       if (shakePower > 0.2) {
         ctx.translate((Math.random() - 0.5) * shakePower, (Math.random() - 0.5) * shakePower);
       }
 
+      // Fixed-size arena window on page
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
-      ctx.roundRect(arena.x, arena.y, arena.w, arena.h, 18);
+      ctx.roundRect(viewportArena.x, viewportArena.y, viewportArena.w, viewportArena.h, 18);
       ctx.fill();
 
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
-      ctx.lineWidth = 1;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(viewportArena.x, viewportArena.y, viewportArena.w, viewportArena.h, 18);
+      ctx.clip();
+
+      // World-to-screen transform: scaled by (4 / totalPlayers) and userZoom, centered on self
+      ctx.translate(cam.offsetX, cam.offsetY);
+      ctx.scale(cam.scale, cam.scale);
+
+      ctx.fillStyle = '#0b1326';
+      ctx.fillRect(worldBounds.x, worldBounds.y, worldBounds.w, worldBounds.h);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1 / Math.max(0.1, cam.scale);
       const gridStep = 48;
-      for (let gx = arena.x + gridStep; gx < arena.x + arena.w; gx += gridStep) {
-        ctx.beginPath(); ctx.moveTo(gx, arena.y); ctx.lineTo(gx, arena.y + arena.h); ctx.stroke();
+      for (let gx = worldBounds.x + gridStep; gx < worldBounds.x + worldBounds.w; gx += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(gx, worldBounds.y);
+        ctx.lineTo(gx, worldBounds.y + worldBounds.h);
+        ctx.stroke();
       }
-      for (let gy = arena.y + gridStep; gy < arena.y + arena.h; gy += gridStep) {
-        ctx.beginPath(); ctx.moveTo(arena.x, gy); ctx.lineTo(arena.x + arena.w, gy); ctx.stroke();
+      for (let gy = worldBounds.y + gridStep; gy < worldBounds.y + worldBounds.h; gy += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(worldBounds.x, gy);
+        ctx.lineTo(worldBounds.x + worldBounds.w, gy);
+        ctx.stroke();
       }
 
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.roundRect(arena.x, arena.y, arena.w, arena.h, 18);
-      ctx.stroke();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 3 / Math.max(0.1, cam.scale);
+      ctx.strokeRect(worldBounds.x, worldBounds.y, worldBounds.w, worldBounds.h);
 
       afterimages.forEach(a => {
         ctx.globalAlpha = Math.max(0, a.alpha);
         ctx.fillStyle = a.color;
-        ctx.beginPath(); ctx.arc(a.x, a.y, a.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(a.x, a.y, a.radius, 0, Math.PI * 2);
+        ctx.fill();
       });
       ctx.globalAlpha = 1;
 
@@ -1951,7 +2119,6 @@
         const tInfo = getTeamInfo(p.team);
         const baseColor = tInfo.hex;
 
-        // First-attack dashed attack range preview
         if (!p.hasAttacked && (p.control === 'human1' || p.control === 'human2')) {
           ctx.save();
           ctx.beginPath();
@@ -1963,7 +2130,6 @@
           ctx.restore();
         }
 
-        // 360° Attack Ring Visual (persists full duration even after hitting orb)
         if (p.attackVisualTimer > 0) {
           const alpha = p.attackVisualTimer / ATTACK_DURATION;
           ctx.save();
@@ -2010,24 +2176,33 @@
 
         const maxSkillCd = skillCooldownOf(p.skill);
         const skillReadyFrac = Math.max(0, Math.min(1, 1 - p.skillCooldown / maxSkillCd));
-        const barW = 34, barH = 4.5;
-        const barX = p.x - barW / 2, barY = p.y - p.radius - 13;
+        const barW = 34;
+        const barH = 4.5;
+        const barX = p.x - barW / 2;
+        const barY = p.y - p.radius - 13;
 
         ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-        ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, 3); ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW, barH, 3);
+        ctx.fill();
 
         if (skillReadyFrac >= 0.999) {
           ctx.fillStyle = '#facc15';
-          ctx.shadowBlur = 6; ctx.shadowColor = '#facc15';
+          ctx.shadowBlur = 6;
+          ctx.shadowColor = '#facc15';
         } else {
           ctx.fillStyle = baseColor;
         }
-        ctx.beginPath(); ctx.roundRect(barX, barY, barW * skillReadyFrac, barH, 3); ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW * skillReadyFrac, barH, 3);
+        ctx.fill();
         ctx.shadowBlur = 0;
 
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
         ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, 3); ctx.stroke();
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW, barH, 3);
+        ctx.stroke();
 
         if (p.isMainPlayer) {
           ctx.fillStyle = '#f8fafc';
@@ -2048,13 +2223,18 @@
           const skillText = localizedSkillName(p.skill);
           ctx.font = 'bold 12px Fredoka, Inter, sans-serif';
           const tw = ctx.measureText(skillText).width;
-          const pillW = tw + 14, pillH = 20;
-          const pillX = p.x - pillW / 2, pillY = barY - 38;
+          const pillW = tw + 14;
+          const pillH = 20;
+          const pillX = p.x - pillW / 2;
+          const pillY = barY - 38;
 
           ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
           ctx.strokeStyle = baseColor;
           ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.roundRect(pillX, pillY, pillW, pillH, 10); ctx.fill(); ctx.stroke();
+          ctx.beginPath();
+          ctx.roundRect(pillX, pillY, pillW, pillH, 10);
+          ctx.fill();
+          ctx.stroke();
 
           ctx.fillStyle = '#f8fafc';
           ctx.textAlign = 'center';
@@ -2064,8 +2244,7 @@
         }
       });
 
-      // Fake Orb (Clone Skill)
-      if (fakeOrb) {
+      if (fakeOrb && (gameState === 'playing' || gameState === 'countdown')) {
         ctx.save();
         ctx.globalAlpha = 0.52;
         ctx.shadowBlur = 14;
@@ -2096,6 +2275,7 @@
         const visible = !orb.lagActive || orb.lagTimer < 0.2;
         if (visible) {
           const color = getOrbColor();
+
           if (orb.respawnPause > 0) {
             const frac = orb.respawnPause / 2.0;
             ctx.beginPath();
@@ -2127,13 +2307,25 @@
       ctx.globalAlpha = 1;
 
       if (gameState === 'countdown') {
+        const focus = getSelfFocusPlayer();
+        const cdX = focus ? focus.x : (worldBounds.x + worldBounds.w / 2);
+        const cdY = focus ? (focus.y - 54) : (worldBounds.y + worldBounds.h / 2 - 48);
         ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
         ctx.font = 'bold 56px Fredoka, Inter, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const txt = countdownTimer > 0.25 ? Math.ceil(countdownTimer).toString() : 'GO!';
-        ctx.fillText(txt, arena.x + arena.w / 2, arena.y + arena.h / 2 - 48);
+        ctx.fillText(txt, cdX, cdY);
       }
+
+      ctx.restore();
+
+      // Arena neon border outside clip so border stays crisp
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(viewportArena.x, viewportArena.y, viewportArena.w, viewportArena.h, 18);
+      ctx.stroke();
 
       ctx.restore();
     }
@@ -2142,11 +2334,23 @@
       const frame = getReplayFrameAtTime(replayState.time);
       if (!frame) return;
 
-      const rArena = {
-        x: frame.arenaNorm.x * w,
-        y: frame.arenaNorm.y * h,
-        w: frame.arenaNorm.w * w,
-        h: frame.arenaNorm.h * h
+      const rArena = frame.arenaNorm || {};
+      const rViewport = {
+        x: (rArena.viewportX ?? 0.04) * w,
+        y: (rArena.viewportY ?? (74 / Math.max(1, h))) * h,
+        w: (rArena.viewportW ?? 0.92) * w,
+        h: (rArena.viewportH ?? 0.78) * h
+      };
+      const rWorld = {
+        x: (rArena.x ?? rArena.viewportX ?? 0.04) * w,
+        y: (rArena.y ?? rArena.viewportY ?? (74 / Math.max(1, h))) * h,
+        w: (rArena.w ?? rArena.viewportW ?? 0.92) * w,
+        h: (rArena.h ?? rArena.viewportH ?? 0.78) * h
+      };
+      const rCam = frame.cameraNorm || {
+        scale: rArena.worldScale || 1,
+        offsetX: 0,
+        offsetY: 0
       };
 
       ctx.save();
@@ -2155,21 +2359,40 @@
       }
 
       ctx.fillStyle = '#0f172a';
-      ctx.beginPath(); ctx.roundRect(rArena.x, rArena.y, rArena.w, rArena.h, 18); ctx.fill();
+      ctx.beginPath();
+      ctx.roundRect(rViewport.x, rViewport.y, rViewport.w, rViewport.h, 18);
+      ctx.fill();
 
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
-      ctx.lineWidth = 1;
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(rViewport.x, rViewport.y, rViewport.w, rViewport.h, 18);
+      ctx.clip();
+
+      ctx.translate(rCam.offsetX * w, rCam.offsetY * h);
+      ctx.scale(rCam.scale || 1, rCam.scale || 1);
+
+      ctx.fillStyle = '#0b1326';
+      ctx.fillRect(rWorld.x, rWorld.y, rWorld.w, rWorld.h);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 1 / Math.max(0.1, rCam.scale || 1);
       const gridStep = 48;
-      for (let gx = rArena.x + gridStep; gx < rArena.x + rArena.w; gx += gridStep) {
-        ctx.beginPath(); ctx.moveTo(gx, rArena.y); ctx.lineTo(gx, rArena.y + rArena.h); ctx.stroke();
+      for (let gx = rWorld.x + gridStep; gx < rWorld.x + rWorld.w; gx += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(gx, rWorld.y);
+        ctx.lineTo(gx, rWorld.y + rWorld.h);
+        ctx.stroke();
       }
-      for (let gy = rArena.y + gridStep; gy < rArena.y + rArena.h; gy += gridStep) {
-        ctx.beginPath(); ctx.moveTo(rArena.x, gy); ctx.lineTo(rArena.x + rArena.w, gy); ctx.stroke();
+      for (let gy = rWorld.y + gridStep; gy < rWorld.y + rWorld.h; gy += gridStep) {
+        ctx.beginPath();
+        ctx.moveTo(rWorld.x, gy);
+        ctx.lineTo(rWorld.x + rWorld.w, gy);
+        ctx.stroke();
       }
 
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
-      ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.roundRect(rArena.x, rArena.y, rArena.w, rArena.h, 18); ctx.stroke();
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+      ctx.lineWidth = 3 / Math.max(0.1, rCam.scale || 1);
+      ctx.strokeRect(rWorld.x, rWorld.y, rWorld.w, rWorld.h);
 
       if (savedReplay && Array.isArray(savedReplay.movementLog)) {
         savedReplay.movementLog.forEach(track => {
@@ -2180,8 +2403,10 @@
           ctx.save();
           ctx.beginPath();
           visiblePts.forEach((pt, i) => {
-            if (i === 0) ctx.moveTo(pt.x * w, pt.y * h);
-            else ctx.lineTo(pt.x * w, pt.y * h);
+            const px = pt.x * w;
+            const py = pt.y * h;
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
           });
           ctx.strokeStyle = `rgba(${tInfo.rgba}, 0.28)`;
           ctx.lineWidth = 2;
@@ -2196,8 +2421,10 @@
           ctx.save();
           ctx.beginPath();
           orbPts.forEach((pt, i) => {
-            if (i === 0) ctx.moveTo(pt.x * w, pt.y * h);
-            else ctx.lineTo(pt.x * w, pt.y * h);
+            const ox = pt.x * w;
+            const oy = pt.y * h;
+            if (i === 0) ctx.moveTo(ox, oy);
+            else ctx.lineTo(ox, oy);
           });
           ctx.strokeStyle = 'rgba(250, 204, 21, 0.25)';
           ctx.lineWidth = 2;
@@ -2210,49 +2437,68 @@
       (frame.afterimages || []).forEach(a => {
         ctx.globalAlpha = Math.max(0, a.alpha);
         ctx.fillStyle = a.color;
-        ctx.beginPath(); ctx.arc(a.x * w, a.y * h, a.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(a.x * w, a.y * h, a.radius, 0, Math.PI * 2);
+        ctx.fill();
       });
       ctx.globalAlpha = 1;
 
       (frame.players || []).forEach(p => {
         if (!p.alive) return;
-        const px = p.x * w, py = p.y * h;
+        const px = p.x * w;
+        const py = p.y * h;
         const tInfo = getTeamInfo(p.team);
         const baseColor = tInfo.hex;
 
         if (!p.hasAttacked && p.isHuman) {
           ctx.save();
-          ctx.beginPath(); ctx.arc(px, py, ATTACK_OUTER_RADIUS, 0, Math.PI * 2);
+          ctx.beginPath();
+          ctx.arc(px, py, ATTACK_OUTER_RADIUS, 0, Math.PI * 2);
           ctx.strokeStyle = `rgba(${tInfo.rgba}, 0.45)`;
-          ctx.lineWidth = 1.5; ctx.setLineDash([6, 6]); ctx.stroke();
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([6, 6]);
+          ctx.stroke();
           ctx.restore();
         }
 
-        if ((p.attackVisualTimer || p.attackTimer) > 0) {
-          const alpha = (p.attackVisualTimer || p.attackTimer) / ATTACK_DURATION;
+        if (p.attackVisualTimer > 0) {
+          const alpha = p.attackVisualTimer / ATTACK_DURATION;
           ctx.save();
-          ctx.beginPath(); ctx.arc(px, py, (ATTACK_INNER_RADIUS + ATTACK_OUTER_RADIUS) / 2, 0, Math.PI * 2);
+          ctx.beginPath();
+          ctx.arc(px, py, (ATTACK_INNER_RADIUS + ATTACK_OUTER_RADIUS) / 2, 0, Math.PI * 2);
           ctx.strokeStyle = `rgba(${tInfo.rgba}, ${0.55 * alpha + 0.2})`;
-          ctx.lineWidth = BASE_RADIUS; ctx.stroke();
+          ctx.lineWidth = BASE_RADIUS;
+          ctx.stroke();
           ctx.restore();
         }
 
         if (p.magnetArmed || p.lagArmed || p.cloneArmed) {
-          ctx.beginPath(); ctx.arc(px, py, p.radius + 7, 0, Math.PI * 2);
+          ctx.beginPath();
+          ctx.arc(px, py, p.radius + 7, 0, Math.PI * 2);
           ctx.strokeStyle = p.magnetArmed ? '#facc15' : (p.cloneArmed ? '#c084fc' : '#e879f9');
-          ctx.lineWidth = 2.5; ctx.setLineDash([5, 5]); ctx.stroke(); ctx.setLineDash([]);
+          ctx.lineWidth = 2.5;
+          ctx.setLineDash([5, 5]);
+          ctx.stroke();
+          ctx.setLineDash([]);
         }
 
         if (p.attackCooldown > 0) {
           const frac = p.attackCooldown / ATTACK_COOLDOWN;
           ctx.beginPath();
           ctx.arc(px, py, p.radius + 3.5, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - frac));
-          ctx.strokeStyle = 'rgba(248, 250, 252, 0.55)'; ctx.lineWidth = 2.5; ctx.stroke();
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.55)';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
         }
 
         ctx.fillStyle = p.attackCooldown > 0 ? tInfo.dark : baseColor;
-        ctx.beginPath(); ctx.arc(px, py, p.radius, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(px, py, p.radius, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
 
         ctx.fillStyle = '#0f172a';
         ctx.beginPath();
@@ -2261,28 +2507,43 @@
 
         const maxSkillCd = p.maxSkillCooldown || skillCooldownOf(p.skill);
         const skillReadyFrac = Math.max(0, Math.min(1, 1 - p.skillCooldown / maxSkillCd));
-        const barW = 34, barH = 4.5;
-        const barX = px - barW / 2, barY = py - p.radius - 13;
+        const barW = 34;
+        const barH = 4.5;
+        const barX = px - barW / 2;
+        const barY = py - p.radius - 13;
 
         ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
-        ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, 3); ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW, barH, 3);
+        ctx.fill();
 
         if (skillReadyFrac >= 0.999) {
-          ctx.fillStyle = '#facc15'; ctx.shadowBlur = 6; ctx.shadowColor = '#facc15';
+          ctx.fillStyle = '#facc15';
+          ctx.shadowBlur = 6;
+          ctx.shadowColor = '#facc15';
         } else {
           ctx.fillStyle = baseColor;
         }
-        ctx.beginPath(); ctx.roundRect(barX, barY, barW * skillReadyFrac, barH, 3); ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW * skillReadyFrac, barH, 3);
+        ctx.fill();
         ctx.shadowBlur = 0;
 
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.roundRect(barX, barY, barW, barH, 3); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(barX, barY, barW, barH, 3);
+        ctx.stroke();
 
         if (p.isMainPlayer) {
-          ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
           ctx.fillText(gameMode === '2p' ? '1P' : t('you'), px, barY - 5);
         } else if (p.control === 'human2') {
-          ctx.fillStyle = '#f8fafc'; ctx.font = 'bold 10px Inter, sans-serif'; ctx.textAlign = 'center';
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 10px Inter, sans-serif';
+          ctx.textAlign = 'center';
           ctx.fillText('2P', px, barY - 5);
         }
 
@@ -2293,11 +2554,22 @@
           const skillText = localizedSkillName(p.skill);
           ctx.font = 'bold 12px Fredoka, Inter, sans-serif';
           const tw = ctx.measureText(skillText).width;
-          const pillW = tw + 14, pillH = 20;
-          const pillX = px - pillW / 2, pillY = barY - 38;
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)'; ctx.strokeStyle = baseColor; ctx.lineWidth = 1.5;
-          ctx.beginPath(); ctx.roundRect(pillX, pillY, pillW, pillH, 10); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#f8fafc'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          const pillW = tw + 14;
+          const pillH = 20;
+          const pillX = px - pillW / 2;
+          const pillY = barY - 38;
+
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.strokeStyle = baseColor;
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.roundRect(pillX, pillY, pillW, pillH, 10);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
           ctx.fillText(skillText, px, pillY + pillH / 2 + 0.5);
           ctx.restore();
         }
@@ -2306,35 +2578,55 @@
       if (frame.fakeOrb) {
         ctx.save();
         ctx.globalAlpha = 0.52;
-        ctx.shadowBlur = 14; ctx.shadowColor = '#c084fc';
+        ctx.shadowBlur = 14;
+        ctx.shadowColor = '#c084fc';
         ctx.fillStyle = '#c084fc';
-        ctx.beginPath(); ctx.arc(frame.fakeOrb.x * w, frame.fakeOrb.y * h, frame.fakeOrb.radius, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]); ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(frame.fakeOrb.x * w, frame.fakeOrb.y * h, frame.fakeOrb.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
         ctx.restore();
       }
 
       (frame.fakeEffects || []).forEach(fx => {
         ctx.save();
         ctx.globalAlpha = Math.max(0, fx.alpha);
-        ctx.strokeStyle = '#c084fc'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(fx.x * w, fx.y * h, fx.radius, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(fx.x * w, fx.y * h, fx.radius, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.restore();
       });
 
       if (frame.orb && frame.orb.visible) {
-        const ox = frame.orb.x * w, oy = frame.orb.y * h;
+        const ox = frame.orb.x * w;
+        const oy = frame.orb.y * h;
         const color = frame.orb.color || '#f8fafc';
+
         if (frame.orb.respawnPause > 0) {
           const frac = frame.orb.respawnPause / 2.0;
           ctx.beginPath();
           ctx.arc(ox, oy, frame.orb.radius + 10, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * frac);
-          ctx.strokeStyle = 'rgba(248, 250, 252, 0.75)'; ctx.lineWidth = 3; ctx.stroke();
+          ctx.strokeStyle = 'rgba(248, 250, 252, 0.75)';
+          ctx.lineWidth = 3;
+          ctx.stroke();
         }
-        ctx.shadowBlur = 18; ctx.shadowColor = color;
+
+        ctx.shadowBlur = 18;
+        ctx.shadowColor = color;
         ctx.fillStyle = color;
-        ctx.beginPath(); ctx.arc(ox, oy, frame.orb.radius, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath();
+        ctx.arc(ox, oy, frame.orb.radius, 0, Math.PI * 2);
+        ctx.fill();
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
       }
 
       (frame.particles || []).forEach(pt => {
@@ -2345,8 +2637,17 @@
       ctx.globalAlpha = 1;
 
       ctx.restore();
+
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(rViewport.x, rViewport.y, rViewport.w, rViewport.h, 18);
+      ctx.stroke();
+
+      ctx.restore();
     }
 
+    // Boot
     loadSettings();
     applyTranslations();
     requestAnimationFrame(loop);
