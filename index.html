@@ -368,8 +368,14 @@
     // =========================================================================
     const UPDATE_HISTORY_ENTRIES = [
       {
-        tagEn: "Latest · Auto-Fit Camera",
-        tagZh: "最新更新 · 移除手動縮放，改為自動調整比例",
+        tagEn: "Latest · 2P Full Map & Gentle Camera Zoom",
+        tagZh: "最新更新 · 雙人模式固定全圖與溫和滾輪縮放",
+        descEn: "In 2 Player mode the arena stays fixed showing the entire original map without zooming; added gentle mouse wheel zoom centered on the camera center (small step per scroll) for AI matches.",
+        descZh: "雙人對戰模式固定顯示整個原始地圖不進行縮放；AI 模式新增以相機中央為中心的滑鼠滾輪縮放，每次縮放幅度更平緩細膩。"
+      },
+      {
+        tagEn: "Auto-Fit Camera",
+        tagZh: "自動調整比例",
         descEn: "Removed manual mouse wheel zoom and camera focus toggling; the arena camera now automatically fits the scale so all players and the orb stay inside the viewport frame.",
         descZh: "移除滑鼠滾輪手動縮放與切換鏡頭中心功能，改為場地內自動調整比例，確保所有玩家與球都完整保持在視窗框內。"
       },
@@ -641,9 +647,9 @@
       const banner = document.getElementById('homeControlsBanner');
       if (banner) {
         if (currentLang === 'zh') {
-          banner.textContent = `藍隊（1P）使用 ${p1Move} 移動、${p1Atk} 攻擊、${p1Skill} 發動技能，紅隊（2P）使用 ${p2Move} 移動、${p2Atk} 攻擊、${p2Skill} 發動技能；場地會自動調整比例，確保所有玩家與球都完整保持在視窗框中。`;
+          banner.textContent = `藍隊（1P）使用 ${p1Move} 移動、${p1Atk} 攻擊、${p1Skill} 發動技能，紅隊（2P）使用 ${p2Move} 移動、${p2Atk} 攻擊、${p2Skill} 發動技能；雙人模式固定顯示整個原始地圖，AI 模式則自動保持全員在視窗框內，並可用滑鼠滾輪以相機中央平緩縮放。`;
         } else {
-          banner.textContent = `Player 1 uses ${p1Move} to move, ${p1Atk} to attack, and ${p1Skill} to activate skills, while Player 2 uses ${p2Move} to move, ${p2Atk} to attack, and ${p2Skill} to activate skills; the arena automatically adjusts its scale so all players and the orb stay inside the viewport frame.`;
+          banner.textContent = `Player 1 uses ${p1Move} to move, ${p1Atk} to attack, and ${p1Skill} to activate skills, while Player 2 uses ${p2Move} to move, ${p2Atk} to attack, and ${p2Skill} to activate skills; 2 Player mode keeps the entire original map fixed, while AI mode auto-fits everyone inside the frame and lets you gently zoom with the mouse wheel around the camera center.`;
         }
       }
       const p1Box = document.getElementById('pvpP1Controls');
@@ -1035,6 +1041,7 @@
     let viewportArena = { x: 40, y: 80, w: 800, h: 500 };
     let worldBounds = { x: 40, y: 80, w: 800, h: 500 };
     let worldScale = 1; // world-to-viewport base scale (1 / (totalPlayers / 4))
+    let userZoom = 1.0; // gentle mouse wheel zoom centered on camera center (AI mode)
     let players = [];
     let orb = null;
     let fakeOrb = null;
@@ -1095,6 +1102,16 @@
     }
 
     function getCameraTransform() {
+      // 2 Player mode: never zoom, always show the entire original map
+      if (gameMode === '2p') {
+        return {
+          scale: 1,
+          offsetX: 0,
+          offsetY: 0,
+          count: Math.max(1, players.length)
+        };
+      }
+
       const alivePlayers = players.filter(p => p.alive);
       const pad = Math.max(ATTACK_OUTER_RADIUS + 40, 72);
 
@@ -1133,7 +1150,8 @@
       const fitScaleY = viewportArena.h / contentH;
       const minScale = Math.min(viewportArena.w / Math.max(1, worldBounds.w), viewportArena.h / Math.max(1, worldBounds.h));
       const maxScale = Math.max(worldScale, 1.0);
-      const effectiveScale = clamp(Math.min(fitScaleX, fitScaleY), minScale, maxScale);
+      const baseAutoScale = clamp(Math.min(fitScaleX, fitScaleY), minScale, maxScale);
+      const effectiveScale = baseAutoScale * userZoom;
 
       const centerWorldX = (minX + maxX) / 2;
       const centerWorldY = (minY + maxY) / 2;
@@ -1147,6 +1165,15 @@
         count: Math.max(1, players.length)
       };
     }
+
+    window.addEventListener('wheel', e => {
+      if (gameState !== 'playing' && gameState !== 'countdown' && gameState !== 'replay') return;
+      if (gameMode === '2p') return;
+      e.preventDefault();
+      // Gentle zoom step per scroll notch around camera center
+      const factor = e.deltaY < 0 ? 1.04 : (1 / 1.04);
+      userZoom = clamp(userZoom * factor, 0.4, 5.0);
+    }, { passive: false });
 
     const keys = {};
     window.addEventListener('keydown', e => {
@@ -1274,6 +1301,7 @@
       matchTime = 0;
       hitstopTimer = 0;
       shakePower = 0;
+      userZoom = 1.0;
 
       const tCount = Math.max(2, Math.min(100, cfg.teamCount || 2));
       const tSize = tCount > 8 ? 1 : Math.max(1, Math.min(3, cfg.teamSize || 1));
@@ -2301,9 +2329,7 @@
       ctx.translate(cam.offsetX, cam.offsetY);
       ctx.scale(cam.scale, cam.scale);
 
-      ctx.fillStyle = '#0b1326';
-      ctx.fillRect(worldBounds.x, worldBounds.y, worldBounds.w, worldBounds.h);
-
+      // Subtle scrolling grid inside the fixed rounded arena (no inner shrinking border)
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
       ctx.lineWidth = 1 / Math.max(0.1, cam.scale);
       const gridStep = 48;
@@ -2319,10 +2345,6 @@
         ctx.lineTo(worldBounds.x + worldBounds.w, gy);
         ctx.stroke();
       }
-
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-      ctx.lineWidth = 3 / Math.max(0.1, cam.scale);
-      ctx.strokeRect(worldBounds.x, worldBounds.y, worldBounds.w, worldBounds.h);
 
       afterimages.forEach(a => {
         ctx.globalAlpha = Math.max(0, a.alpha);
@@ -2598,9 +2620,7 @@
       ctx.translate(camOffsetX, camOffsetY);
       ctx.scale(camScale, camScale);
 
-      ctx.fillStyle = '#0b1326';
-      ctx.fillRect(rWorld.x, rWorld.y, rWorld.w, rWorld.h);
-
+      // Subtle scrolling grid inside the fixed rounded arena (no inner shrinking border)
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
       ctx.lineWidth = 1 / Math.max(0.1, camScale);
       const gridStep = 48;
@@ -2616,10 +2636,6 @@
         ctx.lineTo(rWorld.x + rWorld.w, gy);
         ctx.stroke();
       }
-
-      ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
-      ctx.lineWidth = 3 / Math.max(0.1, camScale);
-      ctx.strokeRect(rWorld.x, rWorld.y, rWorld.w, rWorld.h);
 
       if (savedReplay && Array.isArray(savedReplay.movementLog)) {
         savedReplay.movementLog.forEach(track => {
