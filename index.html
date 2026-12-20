@@ -27,8 +27,10 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
-      height: 100%;
+      width: 100vw;
+      height: 100vh;
+      max-width: 100vw;
+      max-height: 100vh;
       overflow: hidden;
       background: radial-gradient(circle at top, #172554 0%, #0b1120 55%, #060913 100%);
       color: #f8fafc;
@@ -95,7 +97,7 @@
   <canvas id="gameCanvas"></canvas>
 
   <!-- Always-visible Top-Right Settings Button -->
-  <div class="fixed top-3 right-3 z-50 flex items-center gap-2">
+  <div class="fixed top-2 right-2 sm:top-3 sm:right-3 z-50 flex items-center gap-1.5 sm:gap-2 max-w-[calc(100vw-1rem)]">
     <button id="btnInGameMenu" onclick="returnToHome()" class="hidden arcade-btn glass-panel px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-200 hover:text-white flex items-center gap-1.5 cursor-pointer">
       <span>🏠</span>
       <span data-i18n="menu">Menu</span>
@@ -152,20 +154,20 @@
   </div>
 
   <!-- HOME / MENU OVERLAY -->
-  <div id="homeScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4">
-    <div class="w-full max-w-2xl flex flex-col items-center">
+  <div id="homeScreen" class="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4 overflow-hidden">
+    <div class="w-full max-w-2xl max-h-[calc(100vh-5.5rem)] flex flex-col items-center justify-center">
       <!-- Title -->
-      <div class="text-center mb-8">
-        <p id="homeControlsBanner" class="px-5 py-2.5 rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-100 text-xs sm:text-sm font-medium leading-relaxed mb-4 max-w-2xl text-center">
-          Player 1 uses WASD to move, E to attack, and Q to activate skills, while Player 2 uses IJKL to move, U to attack, and O to activate skills; during matches you can scroll the mouse wheel to zoom in or out without limits around your focus, and in AI mode you can left-click to switch camera focus between your player and the orb while keeping your current zoom level.
+      <div class="text-center mb-4 sm:mb-6">
+        <p id="homeControlsBanner" class="px-4 py-2 rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-100 text-xs leading-relaxed mb-3 max-w-2xl text-center">
+          Player 1 uses WASD to move, E to attack, and Q to activate skills, while Player 2 uses IJKL to move, U to attack, and O to activate skills; 2 Player mode keeps the entire original map fixed, while AI mode auto-fits everyone inside the frame and lets you gently zoom with the mouse wheel around the camera center.
         </p>
-        <h1 class="title-font text-6xl sm:text-7xl font-bold tracking-tight text-white drop-shadow-[0_6px_25px_rgba(56,189,248,0.45)]">
+        <h1 class="title-font text-5xl sm:text-7xl font-bold tracking-tight text-white drop-shadow-[0_6px_25px_rgba(56,189,248,0.45)]">
           Oops! <span class="text-sky-400">Orb!</span>
         </h1>
       </div>
 
       <!-- Main Mode Buttons -->
-      <div id="mainModeButtons" class="flex flex-col sm:flex-row gap-4 w-full max-w-md justify-center">
+      <div id="mainModeButtons" class="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full max-w-md justify-center">
         <button onclick="openAiSetup()" class="arcade-btn flex-1 py-4 px-6 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white font-extrabold text-lg shadow-[0_10px_30px_rgba(14,165,233,0.4)] cursor-pointer border border-sky-300/40" data-i18n="playWithAI">
           Play with AI
         </button>
@@ -175,7 +177,7 @@
       </div>
 
       <!-- Play with AI Setup Panel -->
-      <div id="aiSetupPanel" class="hidden setup-center-panel w-full max-w-xl max-h-[75vh] overflow-y-auto nice-scroll rounded-3xl p-5 sm:p-6 mt-2">
+      <div id="aiSetupPanel" class="hidden setup-center-panel w-full max-w-xl max-h-[calc(100vh-11rem)] overflow-y-auto nice-scroll rounded-3xl p-4 sm:p-5 mt-1">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-extrabold text-sky-400" data-i18n="playWithAI">Play with AI</h2>
           <button onclick="backToMainMenu()" class="text-xs font-bold text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800/80 cursor-pointer" data-i18n="back">Back</button>
@@ -204,9 +206,9 @@
         </div>
 
         <!-- Skill description quick hint -->
-        <div class="text-[11px] text-slate-300 bg-slate-900/60 border border-slate-800 rounded-xl px-3 py-2 mb-4 break-words" id="aiSkillDesc"></div>
+        <div class="text-[11px] text-slate-300 bg-slate-900/60 border border-slate-800 rounded-xl px-3 py-2 mb-3 break-words" id="aiSkillDesc"></div>
         <!-- Team AI Levels container -->
-        <div class="max-h-56 overflow-y-auto nice-scroll pr-1 mb-5">
+        <div class="max-h-36 sm:max-h-44 overflow-y-auto nice-scroll pr-1 mb-4">
           <div class="text-xs font-extrabold text-amber-300 mb-2" data-i18n="teamAiLevelsTitle">Team AI Levels (0–100)</div>
           <div id="teamAiLevelsList" class="space-y-2"></div>
         </div>
@@ -217,7 +219,7 @@
       </div>
 
       <!-- 2 Player Setup Panel -->
-      <div id="pvpSetupPanel" class="hidden setup-center-panel w-full max-w-lg max-h-[75vh] overflow-y-auto nice-scroll rounded-3xl p-5 sm:p-6 mt-2">
+      <div id="pvpSetupPanel" class="hidden setup-center-panel w-full max-w-lg max-h-[calc(100vh-11rem)] overflow-y-auto nice-scroll rounded-3xl p-4 sm:p-5 mt-1">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-xl font-extrabold text-rose-400" data-i18n="twoPlayer">2 Player</h2>
           <button onclick="backToMainMenu()" class="text-xs font-bold text-slate-300 hover:text-white px-3 py-1.5 rounded-lg bg-slate-800/80 cursor-pointer" data-i18n="back">Back</button>
@@ -368,13 +370,13 @@
     // =========================================================================
     const UPDATE_HISTORY_ENTRIES = [
       {
-        tagEn: "Latest · 2P Full Map & Gentle Camera Zoom",
-        tagZh: "最新更新 · 雙人模式固定全圖與溫和滾輪縮放",
-        descEn: "In 2 Player mode the arena stays fixed showing the entire original map without zooming; added gentle mouse wheel zoom centered on the camera center (small step per scroll) for AI matches.",
-        descZh: "雙人對戰模式固定顯示整個原始地圖不進行縮放；AI 模式新增以相機中央為中心的滑鼠滾輪縮放，每次縮放幅度更平緩細膩。"
+        tagEn: "Latest · Zig-Zag 5x Amplitude & 2x Frequency",
+        tagZh: "最新更新 · Zig-Zag 晃動幅度 5 倍與頻率 2 倍",
+        descEn: "Multiplied Zig-Zag perpendicular weave amplitude by 5x and oscillation frequency by 2x for sharper evasive zig-zag trajectories.",
+        descZh: "將 Zig-Zag 之字形技能的垂直晃動幅度放大 5 倍、晃動頻率提升 2 倍，讓球體蛇行軌跡更明顯且更具干擾性。"
       },
       {
-        tagEn: "Auto-Fit Camera",
+        tagEn: "Arena Boundary Alignment & 2P Full Map",
         tagZh: "自動調整比例",
         descEn: "Removed manual mouse wheel zoom and camera focus toggling; the arena camera now automatically fits the scale so all players and the orb stay inside the viewport frame.",
         descZh: "移除滑鼠滾輪手動縮放與切換鏡頭中心功能，改為場地內自動調整比例，確保所有玩家與球都完整保持在視窗框內。"
@@ -462,6 +464,10 @@
         updateHistory: "Update History",
         teamAiLevelsTitle: "Team AI Levels (0–100)",
         teamLabel: "Team",
+        applyBtn: "Apply",
+        applyAllLabel: "Set All",
+        yourTeamNoAi: "Your team (no AI teammates)",
+        aiMemberLabel: "AI",
         startBtn: "Start!",
         playAgain: "Play Again",
         blue: "Blue",
@@ -484,8 +490,6 @@
         cloneActive: "👥 Fake Orb Active",
         zigzagArmed: "〰️ Zig-Zag Armed",
         zigzagActive: "〰️ Zig-Zag Active",
-        camPlayer: "📷 Cam: Player",
-        camOrb: "📷 Cam: Orb",
         keybindings: "Keybindings",
         resetKeys: "Reset Keys",
         pressAnyKey: "Press any key... (Esc to cancel)",
@@ -529,6 +533,10 @@
         updateHistory: "更新紀錄",
         teamAiLevelsTitle: "各隊整隊 AI 等級 (0–100)",
         teamLabel: "隊伍",
+        applyBtn: "套用",
+        applyAllLabel: "整隊套用",
+        yourTeamNoAi: "你的隊伍（無 AI 隊友）",
+        aiMemberLabel: "AI",
         startBtn: "開始！",
         playAgain: "再玩一次",
         blue: "藍隊",
@@ -551,8 +559,6 @@
         cloneActive: "👥 假球飛行中",
         zigzagArmed: "〰️ 之字就緒",
         zigzagActive: "〰️ 之字干擾中",
-        camPlayer: "📷 鏡頭：玩家",
-        camOrb: "📷 鏡頭：球",
         keybindings: "按鍵設定",
         resetKeys: "重置按鍵",
         pressAnyKey: "請按任意鍵... (按 Esc 取消)",
@@ -647,9 +653,9 @@
       const banner = document.getElementById('homeControlsBanner');
       if (banner) {
         if (currentLang === 'zh') {
-          banner.textContent = `藍隊（1P）使用 ${p1Move} 移動、${p1Atk} 攻擊、${p1Skill} 發動技能，紅隊（2P）使用 ${p2Move} 移動、${p2Atk} 攻擊、${p2Skill} 發動技能；雙人模式固定顯示整個原始地圖，AI 模式則自動保持全員在視窗框內，並可用滑鼠滾輪以相機中央平緩縮放。`;
+          banner.textContent = `藍隊（1P）使用 ${p1Move} 移動、${p1Atk} 攻擊、${p1Skill} 發動技能，紅隊（2P）使用 ${p2Move} 移動、${p2Atk} 攻擊、${p2Skill} 發動技能；場地邊界與外圍圓弧框完全一致，雙人模式固定顯示完整原始地圖，AI 模式則自動保持全員在視窗框內，並可用滑鼠滾輪以相機中央平緩縮放。`;
         } else {
-          banner.textContent = `Player 1 uses ${p1Move} to move, ${p1Atk} to attack, and ${p1Skill} to activate skills, while Player 2 uses ${p2Move} to move, ${p2Atk} to attack, and ${p2Skill} to activate skills; 2 Player mode keeps the entire original map fixed, while AI mode auto-fits everyone inside the frame and lets you gently zoom with the mouse wheel around the camera center.`;
+          banner.textContent = `Player 1 uses ${p1Move} to move, ${p1Atk} to attack, and ${p1Skill} to activate skills, while Player 2 uses ${p2Move} to move, ${p2Atk} to attack, and ${p2Skill} to activate skills; arena boundaries match the outer rounded frame with no phantom walls, 2 Player mode keeps the entire original map fixed, while AI mode auto-fits everyone inside the frame and lets you gently zoom with the mouse wheel around the camera center.`;
         }
       }
       const p1Box = document.getElementById('pvpP1Controls');
@@ -883,6 +889,8 @@
     // =========================================================================
     // 3. MENU & MULTI-TEAM AI LEVEL CONFIGURATION
     // =========================================================================
+    let memberAiLevels = [[50], [50]];
+    let teamApplyDefaults = [50, 50];
     let teamAiLevels = [50, 50];
 
     function openAiSetup() {
@@ -935,34 +943,126 @@
       }
       if (Number(sizeEl.value) !== teamSize) sizeEl.value = String(teamSize);
 
+      while (teamApplyDefaults.length < teamCount) teamApplyDefaults.push(50);
       while (teamAiLevels.length < teamCount) teamAiLevels.push(50);
+      while (memberAiLevels.length < teamCount) memberAiLevels.push([]);
 
       const list = document.getElementById('teamAiLevelsList');
       if (!list) return;
       list.innerHTML = '';
 
-      for (let i = 0; i < teamCount; i++) {
-        const tc = TEAM_COLORS[i % TEAM_COLORS.length];
-        const lv = teamAiLevels[i] ?? 50;
-        const labelText = currentLang === 'zh'
-          ? `${tc.nameZh} (${t('teamLabel')} ${i + 1})`
-          : `${tc.nameEn} (${t('teamLabel')} ${i + 1})`;
-        list.appendChild(createTeamLevelRow(labelText, lv, tc.hex, val => {
-          teamAiLevels[i] = val;
-        }));
+      for (let ti = 0; ti < teamCount; ti++) {
+        const tc = TEAM_COLORS[ti % TEAM_COLORS.length];
+        const aiCount = ti === 0 ? Math.max(0, teamSize - 1) : teamSize;
+        while (memberAiLevels[ti].length < aiCount) memberAiLevels[ti].push(teamApplyDefaults[ti] ?? 50);
+
+        const card = document.createElement('div');
+        card.className = "bg-slate-900/75 border border-slate-800 rounded-2xl p-3 space-y-2";
+
+        const header = document.createElement('div');
+        header.className = "flex items-center gap-2";
+        const dot = document.createElement('span');
+        dot.className = "w-2.5 h-2.5 rounded-full shrink-0";
+        dot.style.backgroundColor = tc.hex;
+        const title = document.createElement('span');
+        title.className = "text-xs font-extrabold text-slate-100";
+        title.textContent = currentLang === 'zh'
+          ? `${tc.nameZh} (${t('teamLabel')} ${ti + 1})`
+          : `${tc.nameEn} (${t('teamLabel')} ${ti + 1})`;
+        header.appendChild(dot);
+        header.appendChild(title);
+        card.appendChild(header);
+
+        if (ti === 0 && aiCount === 0) {
+          const note = document.createElement('div');
+          note.className = "text-[11px] text-sky-300/90 italic pl-4";
+          note.textContent = t('yourTeamNoAi');
+          card.appendChild(note);
+          list.appendChild(card);
+          continue;
+        }
+
+        const memberControllers = [];
+
+        if (aiCount > 1) {
+          const applyRow = document.createElement('div');
+          applyRow.className = "flex items-center gap-2 bg-slate-950/70 border border-slate-700/60 rounded-xl px-2.5 py-1.5";
+          const applyLbl = document.createElement('span');
+          applyLbl.className = "text-[11px] font-bold text-amber-300 w-16 shrink-0";
+          applyLbl.textContent = t('applyAllLabel');
+
+          const applySlider = document.createElement('input');
+          applySlider.type = 'range';
+          applySlider.min = 0;
+          applySlider.max = 100;
+          applySlider.value = teamApplyDefaults[ti] ?? 50;
+          applySlider.className = "flex-1 cursor-pointer";
+
+          const applyNum = document.createElement('input');
+          applyNum.type = 'number';
+          applyNum.min = 0;
+          applyNum.max = 100;
+          applyNum.value = teamApplyDefaults[ti] ?? 50;
+          applyNum.className = "w-14 rounded-lg bg-slate-900 border border-slate-700 px-1.5 py-0.5 text-xs font-mono font-bold text-white text-right outline-none focus:border-amber-400";
+
+          const syncApply = raw => {
+            let v = Math.floor(Number(raw));
+            if (isNaN(v) || v < 0) v = 0;
+            if (v > 100) v = 100;
+            applySlider.value = String(v);
+            applyNum.value = String(v);
+            teamApplyDefaults[ti] = v;
+          };
+          applySlider.oninput = () => syncApply(applySlider.value);
+          applyNum.oninput = () => { if (applyNum.value !== '') syncApply(applyNum.value); };
+          applyNum.onchange = () => syncApply(applyNum.value);
+
+          const applyBtn = document.createElement('button');
+          applyBtn.type = 'button';
+          applyBtn.className = "px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-[11px] cursor-pointer shrink-0";
+          applyBtn.textContent = t('applyBtn');
+          applyBtn.onclick = () => {
+            playClickSound();
+            const val = teamApplyDefaults[ti] ?? 50;
+            teamAiLevels[ti] = val;
+            for (let mi = 0; mi < aiCount; mi++) {
+              memberAiLevels[ti][mi] = val;
+              if (memberControllers[mi]) memberControllers[mi](val);
+            }
+          };
+
+          applyRow.appendChild(applyLbl);
+          applyRow.appendChild(applySlider);
+          applyRow.appendChild(applyNum);
+          applyRow.appendChild(applyBtn);
+          card.appendChild(applyRow);
+        }
+
+        for (let mi = 0; mi < aiCount; mi++) {
+          const mLabel = `${t('aiMemberLabel')} ${mi + 1}`;
+          const initLv = memberAiLevels[ti][mi] ?? 50;
+          const { row, setVal } = createTeamLevelRow(mLabel, initLv, tc.hex, val => {
+            memberAiLevels[ti][mi] = val;
+            if (mi === 0) teamAiLevels[ti] = val;
+          });
+          memberControllers.push(setVal);
+          card.appendChild(row);
+        }
+
+        list.appendChild(card);
       }
     }
 
     function createTeamLevelRow(label, initialVal, colorHex, onChange) {
       const row = document.createElement('div');
-      row.className = "flex items-center gap-3 bg-slate-900/75 border border-slate-800 rounded-xl px-3 py-2";
+      row.className = "flex items-center gap-3 pl-2";
 
       const dot = document.createElement('span');
-      dot.className = "w-2.5 h-2.5 rounded-full shrink-0";
+      dot.className = "w-2 h-2 rounded-full shrink-0 opacity-80";
       dot.style.backgroundColor = colorHex;
 
       const lbl = document.createElement('span');
-      lbl.className = "text-xs font-bold w-28 shrink-0 text-slate-200 truncate";
+      lbl.className = "text-xs font-semibold w-14 shrink-0 text-slate-300 truncate";
       lbl.textContent = label;
 
       const slider = document.createElement('input');
@@ -977,7 +1077,7 @@
       numInput.min = 0;
       numInput.max = 100;
       numInput.value = initialVal;
-      numInput.className = "w-16 rounded-lg bg-slate-950 border border-slate-700 px-2 py-1 text-xs font-mono font-extrabold text-white text-right outline-none focus:border-sky-400";
+      numInput.className = "w-14 rounded-lg bg-slate-950 border border-slate-700 px-1.5 py-0.5 text-xs font-mono font-extrabold text-white text-right outline-none focus:border-sky-400";
 
       const commitVal = raw => {
         let v = Math.floor(Number(raw));
@@ -999,7 +1099,7 @@
       row.appendChild(lbl);
       row.appendChild(slider);
       row.appendChild(numInput);
-      return row;
+      return { row, setVal: commitVal };
     }
 
     // =========================================================================
@@ -1037,11 +1137,13 @@
       speed: 1.0
     };
 
-    // viewportArena: fixed screen-space box on page; worldBounds: logical arena scaled by (totalPlayers / 4)
+    // viewportArena is the fixed rounded arena box on screen;
+    // worldBounds is the logical arena scaled by (totalPlayers / 4) for large AI brawls,
+    // while keeping every entity inside the arena frame without phantom walls.
     let viewportArena = { x: 40, y: 80, w: 800, h: 500 };
     let worldBounds = { x: 40, y: 80, w: 800, h: 500 };
-    let worldScale = 1; // world-to-viewport base scale (1 / (totalPlayers / 4))
-    let userZoom = 1.0; // gentle mouse wheel zoom centered on camera center (AI mode)
+    let worldScale = 1;
+    let userZoom = 1.0;
     let players = [];
     let orb = null;
     let fakeOrb = null;
@@ -1053,7 +1155,7 @@
 
     function computeWorldMetrics(totalPlayersCount) {
       const count = Math.max(1, totalPlayersCount || 1);
-      const mapExpansion = Math.max(0.25, count / 4);
+      const mapExpansion = gameMode === '2p' ? 1 : Math.max(0.25, count / 4);
       worldScale = 1 / mapExpansion;
       const baseW = Math.max(260, viewportArena.w);
       const baseH = Math.max(220, viewportArena.h);
@@ -1102,7 +1204,7 @@
     }
 
     function getCameraTransform() {
-      // 2 Player mode: never zoom, always show the entire original map
+      // 2 Player mode: fixed full original map, no zoom
       if (gameMode === '2p') {
         return {
           scale: 1,
@@ -1153,6 +1255,7 @@
       const baseAutoScale = clamp(Math.min(fitScaleX, fitScaleY), minScale, maxScale);
       const effectiveScale = baseAutoScale * userZoom;
 
+      // Frame around the arena/group center so your player visibly moves across the arena
       const centerWorldX = (minX + maxX) / 2;
       const centerWorldY = (minY + maxY) / 2;
       const targetScreenX = viewportArena.x + viewportArena.w / 2;
@@ -1170,21 +1273,58 @@
       if (gameState !== 'playing' && gameState !== 'countdown' && gameState !== 'replay') return;
       if (gameMode === '2p') return;
       e.preventDefault();
-      // Gentle zoom step per scroll notch around camera center
       const factor = e.deltaY < 0 ? 1.04 : (1 / 1.04);
       userZoom = clamp(userZoom * factor, 0.4, 5.0);
     }, { passive: false });
 
     const keys = {};
+    const KEY_FALLBACK_MAP = {
+      w: 'KeyW', a: 'KeyA', s: 'KeyS', d: 'KeyD', e: 'KeyE', q: 'KeyQ',
+      i: 'KeyI', j: 'KeyJ', k: 'KeyK', l: 'KeyL', u: 'KeyU', o: 'KeyO',
+      arrowup: 'ArrowUp', arrowdown: 'ArrowDown', arrowleft: 'ArrowLeft', arrowright: 'ArrowRight',
+      ' ': 'Space', escape: 'Escape', enter: 'Enter'
+    };
+
+    function normalizeKeyEventCode(e) {
+      if (e.code && e.code !== 'Unidentified') return e.code;
+      const k = (e.key || '').toLowerCase();
+      return KEY_FALLBACK_MAP[k] || e.code || '';
+    }
+
+    function isKeyPressed(code) {
+      if (!code) return false;
+      if (keys[code]) return true;
+      if (code.startsWith('Key')) {
+        const letter = code.slice(3).toLowerCase();
+        if (keys[letter]) return true;
+      }
+      return false;
+    }
+
+    function getHumanMoveVector(bindSet) {
+      const right = isKeyPressed(bindSet.right) ? 1 : 0;
+      const left = isKeyPressed(bindSet.left) ? 1 : 0;
+      const down = isKeyPressed(bindSet.down) ? 1 : 0;
+      const up = isKeyPressed(bindSet.up) ? 1 : 0;
+      return {
+        x: right - left,
+        y: down - up
+      };
+    }
+
     window.addEventListener('keydown', e => {
+      const code = normalizeKeyEventCode(e);
+      const rawKey = (e.key || '').toLowerCase();
       if (listeningTarget) {
         e.preventDefault();
-        if (e.code === 'Escape') {
+        if (code === 'Escape' || rawKey === 'escape') {
           listeningTarget = null;
           renderKeybindingsUI();
           return;
         }
-        keybinds[listeningTarget.player][listeningTarget.action] = e.code;
+        const boundCode = code || (rawKey.length === 1 && /[a-z]/i.test(rawKey) ? `Key${rawKey.toUpperCase()}` : rawKey);
+        if (!boundCode) return;
+        keybinds[listeningTarget.player][listeningTarget.action] = boundCode;
         listeningTarget = null;
         saveSettings();
         playClickSound();
@@ -1193,19 +1333,28 @@
         return;
       }
 
-      const code = e.code;
+      if (!code && !rawKey) return;
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(code)) e.preventDefault();
-      if (!keys[code]) {
-        keys[code] = true;
+      const wasDown = (code && keys[code]) || (rawKey && keys[rawKey]);
+      if (code) keys[code] = true;
+      if (rawKey) keys[rawKey] = true;
+      if (!wasDown) {
         handleKeyTap(code);
       }
     });
     window.addEventListener('keyup', e => {
-      keys[e.code] = false;
+      const code = normalizeKeyEventCode(e);
+      const rawKey = (e.key || '').toLowerCase();
+      if (code) keys[code] = false;
+      if (rawKey) keys[rawKey] = false;
     });
     window.addEventListener('blur', () => {
       Object.keys(keys).forEach(k => { keys[k] = false; });
     });
+    canvas.addEventListener('pointerdown', () => {
+      canvas.focus();
+    });
+    canvas.setAttribute('tabindex', '0');
 
     function resizeCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -1226,6 +1375,7 @@
       };
       computeWorldMetrics(players.length > 0 ? players.length : 4);
     }
+
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
@@ -1274,7 +1424,8 @@
         teamSize,
         p1SkillChoice,
         p2SkillChoice,
-        teamAiLevels: [...teamAiLevels]
+        teamAiLevels: [...teamAiLevels],
+        memberAiLevels: memberAiLevels.map(arr => [...arr])
       };
       launchFromConfig(lastMatchConfig);
     }
@@ -1342,9 +1493,16 @@
           const skill = isHuman1
             ? resolveSkill(cfg.p1SkillChoice)
             : (isHuman2 ? resolveSkill(cfg.p2SkillChoice) : resolveSkill('Random'));
-          const aiLv = (isHuman1 || isHuman2) ? 100 : teamLv;
+          const memberIdx = ti === 0 ? (i - 1) : i;
+          const perMemberLv = (cfg.memberAiLevels && cfg.memberAiLevels[ti] && memberIdx >= 0)
+            ? cfg.memberAiLevels[ti][memberIdx]
+            : undefined;
+          const aiLv = (isHuman1 || isHuman2) ? 100 : (perMemberLv ?? teamLv);
 
-          players.push(createPlayer(tc.id, control, px, py, skill, aiLv, isHuman1));
+          const created = createPlayer(tc.id, control, px, py, skill, aiLv, isHuman1);
+          created.vx = 0;
+          created.vy = 0;
+          players.push(created);
         }
       }
 
@@ -1389,6 +1547,9 @@
       document.getElementById('bottomHud').classList.remove('hidden');
       document.getElementById('btnInGameMenu').classList.remove('hidden');
       document.getElementById('p2SkillBadge').classList.toggle('hidden', cfg.mode !== '2p');
+      setTimeout(() => {
+        if (typeof canvas.focus === 'function') canvas.focus();
+      }, 0);
     }
 
     function getNormalizedArenaBounds() {
@@ -1888,16 +2049,14 @@
 
         let ix = 0, iy = 0;
         if (p.control === 'human1') {
-          if (keys[keybinds.p1.up]) iy -= 1;
-          if (keys[keybinds.p1.down]) iy += 1;
-          if (keys[keybinds.p1.left]) ix -= 1;
-          if (keys[keybinds.p1.right]) ix += 1;
+          const vec1 = getHumanMoveVector(keybinds.p1);
+          ix = vec1.x;
+          iy = vec1.y;
         } else if (p.control === 'human2') {
-          if (keys[keybinds.p2.up]) iy -= 1;
-          if (keys[keybinds.p2.down]) iy += 1;
-          if (keys[keybinds.p2.left]) ix -= 1;
-          if (keys[keybinds.p2.right]) ix += 1;
-        } else {
+          const vec2 = getHumanMoveVector(keybinds.p2);
+          ix = vec2.x;
+          iy = vec2.y;
+        } else if (p.control === 'ai') {
           const steer = computeAiSteering(p, dt);
           ix = steer.x;
           iy = steer.y;
@@ -2047,10 +2206,11 @@
       const dirX = dx / dist;
       const dirY = dy / dist;
       if (orb.zigzagActive) {
-        orb.zigzagPhase += dt * 11;
+        // Frequency x2 (11 -> 22) and perpendicular weave amplitude x5 (0.9 -> 4.5)
+        orb.zigzagPhase += dt * 22;
         const perpX = -dirY;
         const perpY = dirX;
-        const wave = Math.sin(orb.zigzagPhase) * 0.9;
+        const wave = Math.sin(orb.zigzagPhase) * 4.5;
         const mx = dirX + perpX * wave;
         const my = dirY + perpY * wave;
         const mLen = Math.hypot(mx, my) || 1;
@@ -2349,7 +2509,6 @@
         ctx.stroke();
       }
 
-      // World-to-screen transform: scaled by (4 / totalPlayers) and userZoom, centered on self
       ctx.translate(cam.offsetX, cam.offsetY);
       ctx.scale(cam.scale, cam.scale);
 
@@ -2412,6 +2571,16 @@
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fill();
+
+        if (p.control === 'human1' || p.control === 'human2') {
+          ctx.save();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.radius + 4.5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
 
         ctx.strokeStyle = 'rgba(255,255,255,0.6)';
         ctx.lineWidth = 2;
@@ -2568,7 +2737,6 @@
 
       ctx.restore();
 
-      // Arena neon border outside clip so border stays crisp
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
       ctx.lineWidth = 3;
       ctx.beginPath();
@@ -2589,16 +2757,7 @@
         w: (rArena.viewportW ?? 0.92) * w,
         h: (rArena.viewportH ?? 0.78) * h
       };
-      const rWorld = {
-        x: (rArena.x ?? rArena.viewportX ?? 0.04) * w,
-        y: (rArena.y ?? rArena.viewportY ?? (74 / Math.max(1, h))) * h,
-        w: (rArena.w ?? rArena.viewportW ?? 0.92) * w,
-        h: (rArena.h ?? rArena.viewportH ?? 0.78) * h
-      };
       const baseScale = rArena.worldScale || 1;
-      const recordedZoom = (frame.cameraNorm && frame.cameraNorm.scale && baseScale > 0)
-        ? (frame.cameraNorm.scale / baseScale)
-        : 1;
       const rCam = frame.cameraNorm || {
         scale: baseScale,
         offsetX: 0,
@@ -2624,7 +2783,6 @@
       ctx.roundRect(rViewport.x, rViewport.y, rViewport.w, rViewport.h, 18);
       ctx.clip();
 
-      // Subtle grid spanning the entire fixed rounded arena
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
       ctx.lineWidth = 1;
       const gridStep = 48;
