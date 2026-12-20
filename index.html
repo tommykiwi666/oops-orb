@@ -368,8 +368,14 @@
     // =========================================================================
     const UPDATE_HISTORY_ENTRIES = [
       {
-        tagEn: "Latest · 100° Orb-Facing Attack Arc",
-        tagZh: "最新更新 · 面向球 100° 攻擊動畫",
+        tagEn: "Latest · 0.1x Replay Finish (Final 0.7s)",
+        tagZh: "最新更新 · 回放最後 0.7 秒 0.1x 慢動作",
+        descEn: "Changed the automatic replay slow-motion finish to play at 0.1x speed during the final 0.7 seconds.",
+        descZh: "將回放結尾的自動慢動作調整為最後 0.7 秒以 0.1x 速度播放。"
+      },
+      {
+        tagEn: "100° Orb-Facing Attack Arc",
+        tagZh: "面向球 100° 攻擊動畫",
         descEn: "Changed the attack ring animation to display only a 100-degree arc facing the orb, while keeping replay finish slow-motion at 0.2x for the final 0.5s.",
         descZh: "將攻擊動畫改為只顯示面向球的 100° 扇形弧，並維持回放最後 0.5 秒以 0.2x 慢動作播放。"
       },
@@ -1972,7 +1978,7 @@
       if (gameState === 'replay') {
         if (savedReplay && !replayState.paused) {
           const remaining = savedReplay.duration - replayState.time;
-          const slowMo = remaining <= 0.5 && remaining > 0 ? 0.2 : 1.0;
+          const slowMo = remaining <= 0.7 && remaining > 0 ? 0.1 : 1.0;
           replayState.time += dt * replayState.speed * slowMo;
           if (replayState.time >= savedReplay.duration) {
             replayState.time = savedReplay.duration;
