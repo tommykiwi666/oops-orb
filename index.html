@@ -72,7 +72,6 @@
       height: 100%;
     }
 
-    /* Custom Scrollbar for AI level lists */
     .nice-scroll::-webkit-scrollbar {
       width: 6px;
     }
@@ -151,7 +150,6 @@
   <!-- HOME / MENU OVERLAY -->
   <div id="homeScreen" class="fixed inset-0 z-40 flex items-center justify-center p-4">
     <div class="w-full max-w-2xl flex flex-col items-center">
-      <!-- Title -->
       <div class="text-center mb-8">
         <div id="homeControlsBanner" class="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 py-1.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200 text-[11px] sm:text-xs font-bold tracking-wide mb-3 max-w-full">
           P1: WASD Move | E Attack | Q Skill • P2: IJKL Move | U Attack | O Skill
@@ -161,7 +159,6 @@
         </h1>
       </div>
 
-      <!-- Main Mode Buttons -->
       <div id="mainModeButtons" class="flex flex-col sm:flex-row gap-4 w-full max-w-md justify-center">
         <button onclick="openAiSetup()" class="arcade-btn flex-1 py-4 px-6 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white font-extrabold text-lg shadow-[0_10px_30px_rgba(14,165,233,0.4)] cursor-pointer border border-sky-300/40" data-i18n="playWithAI">
           Play with AI
@@ -198,14 +195,13 @@
               <option value="Dash" data-i18n="skillDash">Dash</option>
               <option value="Magnet Ball" data-i18n="skillMagnet">Magnet Ball</option>
               <option value="Lag" data-i18n="skillLag">Lag</option>
+              <option value="Clone" data-i18n="skillClone">Clone</option>
             </select>
           </div>
         </div>
 
-        <!-- Skill description quick hint -->
         <div class="text-[11px] text-slate-300 bg-slate-900/60 border border-slate-800 rounded-xl px-3 py-2 mb-4" id="aiSkillDesc"></div>
 
-        <!-- AI Levels container -->
         <div class="max-h-56 overflow-y-auto nice-scroll pr-1 space-y-4 mb-5">
           <div id="teammateLevelsWrapper" class="hidden">
             <div class="text-xs font-extrabold text-sky-400 mb-2" data-i18n="teammateAiLv">Teammate AI Level (0–100)</div>
@@ -238,6 +234,7 @@
               <option value="Dash" data-i18n="skillDash">Dash</option>
               <option value="Magnet Ball" data-i18n="skillMagnet">Magnet Ball</option>
               <option value="Lag" data-i18n="skillLag">Lag</option>
+              <option value="Clone" data-i18n="skillClone">Clone</option>
             </select>
             <div class="text-[11px] text-slate-300 space-y-0.5 font-mono" id="pvpP1Controls">
               <div><span class="text-sky-300 font-bold">WASD</span> — <span data-i18n="move">Move</span></div>
@@ -254,6 +251,7 @@
               <option value="Dash" data-i18n="skillDash">Dash</option>
               <option value="Magnet Ball" data-i18n="skillMagnet">Magnet Ball</option>
               <option value="Lag" data-i18n="skillLag">Lag</option>
+              <option value="Clone" data-i18n="skillClone">Clone</option>
             </select>
             <div class="text-[11px] text-slate-300 space-y-0.5 font-mono" id="pvpP2Controls">
               <div><span class="text-rose-300 font-bold">IJKL</span> — <span data-i18n="move">Move</span></div>
@@ -315,7 +313,6 @@
         <button onclick="closeSettings()" class="text-slate-400 hover:text-white text-xl font-bold px-2 cursor-pointer">&times;</button>
       </div>
 
-      <!-- Language Toggle -->
       <div class="mb-4">
         <label class="block text-xs font-bold text-slate-300 mb-2" data-i18n="language">Language</label>
         <div class="grid grid-cols-2 gap-2">
@@ -324,7 +321,6 @@
         </div>
       </div>
 
-      <!-- Volume Slider -->
       <div class="mb-5">
         <div class="flex items-center justify-between mb-2">
           <label class="text-xs font-bold text-slate-300" data-i18n="sfxVolume">SFX Volume</label>
@@ -333,7 +329,6 @@
         <input id="volumeSlider" type="range" min="0" max="100" value="70" oninput="setVolume(this.value)" class="w-full cursor-pointer" />
       </div>
 
-      <!-- Keybindings Section -->
       <div class="mb-5 pt-4 border-t border-slate-700/60">
         <div class="flex items-center justify-between mb-3">
           <label class="text-xs font-extrabold text-white uppercase tracking-wider" data-i18n="keybindings">Keybindings</label>
@@ -342,9 +337,7 @@
         <div id="keybindStatusHint" class="hidden text-[11px] font-bold text-sky-300 bg-sky-500/15 border border-sky-400/30 rounded-xl px-3 py-1.5 mb-3 text-center" data-i18n="pressAnyKey">
           Press any key... (Esc to cancel)
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="keybindGrid">
-          <!-- Populated dynamically by renderKeybindingsUI() -->
-        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="keybindGrid"></div>
       </div>
 
       <button onclick="closeSettings()" class="arcade-btn w-full py-2.5 rounded-xl bg-sky-500 text-slate-950 font-extrabold text-sm cursor-pointer" data-i18n="close">Close</button>
@@ -373,6 +366,7 @@
         skillDash: "Dash",
         skillMagnet: "Magnet Ball",
         skillLag: "Lag",
+        skillClone: "Clone",
         teammateAiLv: "Teammate AI Level (0–100)",
         opponentAiLv: "Opponent AI Level (0–100)",
         teammate: "Teammate",
@@ -396,6 +390,7 @@
         magnetArmed: "🧲 Magnet Armed",
         lagArmed: "👾 Lag Armed",
         lagActive: "👾 Lag Active",
+        cloneArmed: "👥 Clone Armed",
         keybindings: "Keybindings",
         resetKeys: "Reset Keys",
         pressAnyKey: "Press any key... (Esc to cancel)",
@@ -412,7 +407,8 @@
         descDash: "Dash (CD 5s): Surge forward 5 body diameters in your movement direction.",
         descMagnet: "Magnet Ball (CD 10s): After next opponent hit, chases your team 1s then reverses to a random opponent.",
         descLag: "Lag (CD 10s): On your next hit, orb blinks 0.2s visible every 0.5s until an opponent hits it.",
-        descRandom: "Random: Picks one of Dash, Magnet Ball, or Lag when the match starts."
+        descClone: "Clone (CD 10s): On your next hit, spawns a semi-transparent fake orb at 2x speed toward another enemy (no damage, feint SFX & ring effect; disappears when real orb is parried again).",
+        descRandom: "Random: Picks one of Dash, Magnet Ball, Lag, or Clone when the match starts."
       },
       zh: {
         setting: "設定",
@@ -431,6 +427,7 @@
         skillDash: "衝刺 (Dash)",
         skillMagnet: "磁力球 (Magnet Ball)",
         skillLag: "閃現 (Lag)",
+        skillClone: "分身假球 (Clone)",
         teammateAiLv: "隊友 AI 等級 (0–100)",
         opponentAiLv: "對手 AI 等級 (0–100)",
         teammate: "隊友",
@@ -454,6 +451,7 @@
         magnetArmed: "🧲 磁力就緒",
         lagArmed: "👾 閃現就緒",
         lagActive: "👾 閃現干擾中",
+        cloneArmed: "👥 假球就緒",
         keybindings: "按鍵設定",
         resetKeys: "重置按鍵",
         pressAnyKey: "請按任意鍵... (按 Esc 取消)",
@@ -470,21 +468,21 @@
         descDash: "衝刺 (CD 5s)：向移動方向快速突進 5 個身體直徑。",
         descMagnet: "磁力球 (CD 10s)：下次對手打到球後，先追我方 1 秒，再突然折返追隨機對手。",
         descLag: "閃現 (CD 10s)：自己打到球後，球每 0.5 秒顯示 0.2 秒，直到對手打到球時解除。",
-        descRandom: "隨機：開局時從衝刺、磁力球、閃現中隨機抽取一招。"
+        descClone: "分身假球 (CD 10s)：下次自己打到球時，分裂出半透明假球以 2 倍速飛向另一名敵人（不扣血、只有虛晃音效與特效，直到真球再次被反彈才消失）。",
+        descRandom: "隨機：開局時從衝刺、磁力球、閃現、分身假球中隨機抽取一招。"
       }
     };
 
     let currentLang = 'en';
     let sfxVolume = 0.7;
 
-    // Default keybindings using KeyboardEvent.code
     const DEFAULT_KEYBINDS = {
       p1: { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', attack: 'KeyE', skill: 'KeyQ' },
       p2: { up: 'KeyI', down: 'KeyK', left: 'KeyJ', right: 'KeyL', attack: 'KeyU', skill: 'KeyO' }
     };
 
     let keybinds = JSON.parse(JSON.stringify(DEFAULT_KEYBINDS));
-    let listeningTarget = null; // { player: 'p1'|'p2', action: string }
+    let listeningTarget = null;
 
     function formatKeyCode(code) {
       if (!code) return '?';
@@ -628,7 +626,6 @@
         const key = el.getAttribute('data-i18n');
         el.textContent = t(key);
       });
-      // Update language toggle styling
       const enBtn = document.getElementById('langEnBtn');
       const zhBtn = document.getElementById('langZhBtn');
       if (currentLang === 'en') {
@@ -663,6 +660,7 @@
       if (sel === 'Dash') box.textContent = t('descDash');
       else if (sel === 'Magnet Ball') box.textContent = t('descMagnet');
       else if (sel === 'Lag') box.textContent = t('descLag');
+      else if (sel === 'Clone') box.textContent = t('descClone');
       else box.textContent = t('descRandom');
     }
     document.getElementById('aiPlayerSkill').addEventListener('change', updateSkillDesc);
@@ -724,6 +722,8 @@
       playTone(500, 1200, 0.22, 'square', 0.14);
     }
     function playLagSound() { playTone(220, 95, 0.16, 'square', 0.16); }
+    function playCloneArmSound() { playTone(460, 780, 0.16, 'triangle', 0.18); }
+    function playCloneFeintSound() { playTone(760, 320, 0.18, 'sine', 0.22); }
     function playElimSound() {
       playTone(180, 50, 0.3, 'sawtooth', 0.28);
       playTone(110, 42, 0.36, 'triangle', 0.22);
@@ -831,28 +831,27 @@
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
 
-    const SKILLS = ['Dash', 'Magnet Ball', 'Lag'];
-    const BASE_RADIUS = 22;                   // Reference base radius (22px)
-    const PLAYER_RADIUS = BASE_RADIUS * 0.7;  // Visual & hurtbox radius (~15.4px)
-    const ATTACK_INNER_RADIUS = BASE_RADIUS;  // Attack ring inner radius (22px)
-    const ATTACK_OUTER_RADIUS = BASE_RADIUS * 2; // Attack ring outer radius (44px)
-    const MAX_SPEED = 472.5;                  // 1.5x standard speed (px/sec)
-    const ACCEL_TIME = 0.7;                   // 0.7s from standstill to max speed
+    const SKILLS = ['Dash', 'Magnet Ball', 'Lag', 'Clone'];
+    const BASE_RADIUS = 22;
+    const PLAYER_RADIUS = BASE_RADIUS * 0.7;
+    const ATTACK_INNER_RADIUS = BASE_RADIUS;
+    const ATTACK_OUTER_RADIUS = BASE_RADIUS * 2;
+    const MAX_SPEED = 472.5;
+    const ACCEL_TIME = 0.7;
     const ACCEL_RATE = MAX_SPEED / ACCEL_TIME;
-    const ATTACK_DURATION = 0.18;             // 360 ring active hitbox duration
-    const ATTACK_COOLDOWN = 1.5;              // 1.5s cooldown
-    const ORB_BASE_SPEED = 240;               // starting orb speed
+    const ATTACK_DURATION = 0.18;
+    const ATTACK_COOLDOWN = 1.5;
+    const ORB_BASE_SPEED = 240;
     const ORB_RADIUS = 13;
 
-    let gameState = 'menu'; // 'menu' | 'countdown' | 'playing' | 'victory' | 'replay'
-    let gameMode = 'ai';    // 'ai' | '2p'
+    let gameState = 'menu';
+    let gameMode = 'ai';
     let lastMatchConfig = null;
     let countdownTimer = 0;
     let matchTime = 0;
     let hitstopTimer = 0;
     let shakePower = 0;
 
-    // Match recording & immutable replay storage (snapshots + continuous movement paths)
     let activeRecording = null;
     let savedReplay = null;
     let replayState = {
@@ -862,16 +861,16 @@
       isScrubbing: false
     };
 
-    // Arena rectangle in canvas coordinates
     let arena = { x: 40, y: 80, w: 800, h: 500 };
     let players = [];
     let orb = null;
+    let fakeOrb = null;
+    let fakeEffects = [];
     let particles = [];
     let afterimages = [];
     let totalHits = 0;
     let maxSpeedMult = 1;
 
-    // Input state tracked by KeyboardEvent.code
     const keys = {};
     window.addEventListener('keydown', e => {
       if (listeningTarget) {
@@ -900,9 +899,6 @@
     window.addEventListener('keyup', e => {
       keys[e.code] = false;
     });
-    window.addEventListener('keyup', e => {
-      keys[e.key.toLowerCase()] = false;
-    });
 
     function resizeCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -912,7 +908,6 @@
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Compute clean rectangular arena with safe margin for HUD
       const padX = Math.max(20, Math.min(64, w * 0.05));
       const padTop = 74;
       const padBottom = 78;
@@ -931,13 +926,14 @@
 
     function skillCooldownOf(skill) {
       if (skill === 'Dash') return 5;
-      return 10; // Magnet Ball & Lag
+      return 10;
     }
 
     function localizedSkillName(skill) {
       if (skill === 'Dash') return t('skillDash');
       if (skill === 'Magnet Ball') return t('skillMagnet');
       if (skill === 'Lag') return t('skillLag');
+      if (skill === 'Clone') return t('skillClone');
       return skill;
     }
 
@@ -974,11 +970,14 @@
       document.getElementById('hud').classList.add('hidden');
       document.getElementById('bottomHud').classList.add('hidden');
       document.getElementById('btnInGameMenu').classList.add('hidden');
+      document.getElementById('replayHud').classList.add('hidden');
       document.getElementById('homeScreen').classList.remove('hidden');
     }
 
     function launchFromConfig(cfg) {
       players = [];
+      fakeOrb = null;
+      fakeEffects = [];
       particles = [];
       afterimages = [];
       totalHits = 0;
@@ -990,7 +989,6 @@
       const blueX = arena.x + arena.w * 0.2;
       const redX = arena.x + arena.w * 0.8;
 
-      // Spawn Blue Team
       for (let i = 0; i < cfg.teamSize; i++) {
         const y = arena.y + ((i + 1) / (cfg.teamSize + 1)) * arena.h;
         const isHuman = i === 0;
@@ -999,7 +997,6 @@
         players.push(createPlayer('blue', isHuman ? 'human1' : 'ai', blueX, y, skill, aiLv, isHuman));
       }
 
-      // Spawn Red Team
       for (let i = 0; i < cfg.teamSize; i++) {
         const y = arena.y + ((i + 1) / (cfg.teamSize + 1)) * arena.h;
         const isHuman2 = cfg.mode === '2p' && i === 0;
@@ -1012,7 +1009,6 @@
       countdownTimer = 2.0;
       gameState = 'countdown';
 
-      // Start fresh immutable match recording (snapshots + movement traces)
       activeRecording = {
         mode: cfg.mode,
         duration: 0,
@@ -1039,7 +1035,6 @@
       savedReplay = null;
       recordMatchFrame();
 
-      // UI toggles
       document.getElementById('homeScreen').classList.add('hidden');
       document.getElementById('victoryScreen').classList.add('hidden');
       document.getElementById('replayHud').classList.add('hidden');
@@ -1066,7 +1061,6 @@
       const vh = Math.max(1, window.innerHeight);
       activeRecording.duration = matchTime;
 
-      // Record every movement sample for all players and the orb
       if (Array.isArray(activeRecording.movementLog)) {
         players.forEach((p, idx) => {
           if (!activeRecording.movementLog[idx]) {
@@ -1119,6 +1113,7 @@
           maxSkillCooldown: skillCooldownOf(p.skill),
           magnetArmed: p.magnetArmed,
           lagArmed: p.lagArmed,
+          cloneArmed: p.cloneArmed,
           aiLevel: p.aiLevel
         })),
         orb: orb ? {
@@ -1136,6 +1131,20 @@
           magnetActive: orb.magnetActive,
           respawnPause: orb.respawnPause
         } : null,
+        fakeOrb: fakeOrb ? {
+          x: fakeOrb.x / vw,
+          y: fakeOrb.y / vh,
+          radius: fakeOrb.radius,
+          targetId: fakeOrb.targetId,
+          hit: fakeOrb.hit
+        } : null,
+        fakeEffects: fakeEffects.map(ef => ({
+          x: ef.x / vw,
+          y: ef.y / vh,
+          radius: ef.radius,
+          life: ef.life,
+          maxLife: ef.maxLife
+        })),
         totalHits,
         afterimages: afterimages.map(a => ({
           x: a.x / vw,
@@ -1160,7 +1169,6 @@
     function finalizeMatchRecording() {
       if (!activeRecording) return;
       recordMatchFrame();
-      // Deep-freeze a standalone snapshot so replay playback never mutates or overwrites it
       savedReplay = JSON.parse(JSON.stringify(activeRecording));
       activeRecording = null;
     }
@@ -1278,6 +1286,7 @@
         if (frame.orb && frame.orb.lagActive) pills.push(`<span class="text-purple-300">${t('lagActive')}</span>`);
         if (frame.players.some(p => p.alive && p.magnetArmed)) pills.push(`<span class="text-amber-300">${t('magnetArmed')}</span>`);
         if (frame.players.some(p => p.alive && p.lagArmed)) pills.push(`<span class="text-fuchsia-300">${t('lagArmed')}</span>`);
+        if (frame.players.some(p => p.alive && p.cloneArmed)) pills.push(`<span class="text-violet-300">${t('cloneArmed')}</span>`);
         if (pills.length > 0) {
           statusEl.classList.remove('hidden');
           statusEl.innerHTML = pills.join('<span class="text-slate-600">·</span>');
@@ -1290,7 +1299,7 @@
     function createPlayer(team, control, x, y, skill, aiLevel, isMainPlayer) {
       return {
         team,
-        control, // 'human1' | 'human2' | 'ai'
+        control,
         isMainPlayer,
         x, y,
         vx: 0, vy: 0,
@@ -1304,6 +1313,7 @@
         skillCooldown: 0,
         magnetArmed: false,
         lagArmed: false,
+        cloneArmed: false,
         aiLevel,
         aiSkillWait: 50 / Math.max(aiLevel, 1),
         aiParryRolled: false,
@@ -1312,6 +1322,7 @@
         aiFakeSwingTimer: -1
       };
     }
+
     function spawnOrb(pauseSeconds = 0) {
       const aliveAll = players.filter(p => p.alive);
       const target = aliveAll[Math.floor(Math.random() * aliveAll.length)];
@@ -1358,7 +1369,7 @@
     function triggerSkill(p) {
       if (!p.alive || p.skillCooldown > 0) return;
       if (p.skill === 'Dash') {
-        const dist = p.radius * 2 * 5; // 5 body diameters
+        const dist = p.radius * 2 * 5;
         const dirLen = Math.hypot(p.facingX, p.facingY) || 1;
         const dx = (p.facingX / dirLen);
         const dy = (p.facingY / dirLen);
@@ -1386,6 +1397,10 @@
         p.lagArmed = true;
         p.skillCooldown = 10;
         playLagSound();
+      } else if (p.skill === 'Clone') {
+        p.cloneArmed = true;
+        p.skillCooldown = 10;
+        playCloneArmSound();
       }
     }
 
@@ -1426,7 +1441,6 @@
     function update(dt) {
       if (gameState === 'replay') {
         if (savedReplay && !replayState.paused) {
-          // Final 1 second of the match plays at a fixed 0.25x dramatic slow motion
           const inFinalSecond = savedReplay.duration > 0 && replayState.time >= savedReplay.duration - 1.0;
           const effectiveSpeed = inFinalSecond ? 0.25 : replayState.speed;
           replayState.time += dt * effectiveSpeed;
@@ -1440,7 +1454,6 @@
         return;
       }
 
-      // Update particles & afterimages even during hitstop/victory
       particles.forEach(pt => {
         pt.x += pt.vx * dt;
         pt.y += pt.vy * dt;
@@ -1475,7 +1488,6 @@
         return;
       }
 
-      // Update players
       players.forEach(p => {
         if (!p.alive) return;
         p.attackTimer = Math.max(0, p.attackTimer - dt);
@@ -1483,7 +1495,6 @@
         const prevSkillCd = p.skillCooldown;
         p.skillCooldown = Math.max(0, p.skillCooldown - dt);
 
-        // AI skill cooldown trigger timer: waits (50 / max(Lv, 1)) seconds after CD ends
         if (p.control === 'ai' && p.skillCooldown === 0) {
           if (prevSkillCd > 0) p.aiSkillWait = 50 / Math.max(p.aiLevel, 1);
           p.aiSkillWait -= dt;
@@ -1516,7 +1527,6 @@
           iy /= len;
           p.facingX = ix;
           p.facingY = iy;
-          // 0.7s acceleration from standstill to MAX_SPEED
           p.vx += ix * ACCEL_RATE * dt;
           p.vy += iy * ACCEL_RATE * dt;
           const spd = Math.hypot(p.vx, p.vy);
@@ -1525,7 +1535,6 @@
             p.vy = (p.vy / spd) * MAX_SPEED;
           }
         } else {
-          // Smooth drift deceleration matching inertia feel
           const decel = ACCEL_RATE * 1.15 * dt;
           const spd = Math.hypot(p.vx, p.vy);
           if (spd <= decel) {
@@ -1541,7 +1550,6 @@
         p.y = clamp(p.y + p.vy * dt, arena.y + p.radius, arena.y + arena.h - p.radius);
       });
 
-      // Gentle player-to-player circle separation
       for (let i = 0; i < players.length; i++) {
         for (let j = i + 1; j < players.length; j++) {
           const a = players[i], b = players[j];
@@ -1559,8 +1567,9 @@
         }
       }
 
-      // Update Orb
       updateOrb(dt);
+      updateFakeOrb(dt);
+      updateFakeEffects(dt);
       recordMatchFrame();
       updateHud();
     }
@@ -1580,7 +1589,6 @@
         p.aiStrafeTimer = 0.8 + Math.random() * 1.4;
       }
 
-      // Fake early swing check if rolled fail
       if (p.aiFakeSwingTimer > 0) {
         p.aiFakeSwingTimer -= dt;
         if (p.aiFakeSwingTimer <= 0 && p.attackCooldown <= 0) {
@@ -1588,8 +1596,6 @@
         }
       }
 
-      // AI Parry Logic: roll ONCE strictly when the orb enters the attack ring
-      // Success chance = min(Lv + 40, 97)%
       const ringOuter = ATTACK_OUTER_RADIUS + orb.radius;
       if (isTargeted && dist <= ringOuter) {
         if (!p.aiParryRolled && p.attackCooldown <= 0) {
@@ -1603,16 +1609,12 @@
         p.aiParryRolled = false;
       }
 
-      // Movement steering when chased by orb:
-      // If attackCooldown > 0, move AWAY from orb.
-      // If attackCooldown <= 0, move TOWARD orb to parry it.
       if (isTargeted) {
         if (p.attackCooldown > 0) {
           return { x: -dirX, y: -dirY };
         }
         return { x: dirX, y: dirY };
       } else {
-        // Gently circle toward center-ish safe zone keeping spacing
         const cx = arena.x + arena.w / 2;
         const cy = arena.y + arena.h / 2;
         const toCx = (cx - p.x) / (arena.w * 0.5);
@@ -1624,7 +1626,6 @@
     function updateOrb(dt) {
       if (!orb) return;
 
-      // 2-second center respawn pause after eliminating a player
       if (orb.respawnPause > 0) {
         orb.respawnPause = Math.max(0, orb.respawnPause - dt);
         return;
@@ -1638,7 +1639,6 @@
         orb.targetId = players.indexOf(target);
       }
 
-      // Magnet Ball 1-second reversal
       if (orb.magnetActive) {
         orb.magnetTimer -= dt;
         if (orb.magnetTimer <= 0) {
@@ -1647,7 +1647,7 @@
           if (oppPool.length > 0) {
             const newTarget = oppPool[Math.floor(Math.random() * oppPool.length)];
             orb.targetId = players.indexOf(newTarget);
-            orb.lastHitterTeam = null; // Reset so the new target can parry cleanly
+            orb.lastHitterTeam = null;
             target = newTarget;
             spawnParticles(orb.x, orb.y, '#facc15', 18, 280);
             playMagnetReverseSound();
@@ -1656,12 +1656,10 @@
         }
       }
 
-      // Lag cycle timer (0.2s visible every 0.5s)
       if (orb.lagActive) {
         orb.lagTimer = (orb.lagTimer + dt) % 0.5;
       }
 
-      // Move homing orb straight toward current target
       const dx = target.x - orb.x;
       const dy = target.y - orb.y;
       const dist = Math.hypot(dx, dy) || 1;
@@ -1670,14 +1668,11 @@
       orb.x += orb.vx * dt;
       orb.y += orb.vy * dt;
 
-      // Clamp inside arena slightly
       orb.x = clamp(orb.x, arena.x + orb.radius, arena.x + arena.w - orb.radius);
       orb.y = clamp(orb.y, arena.y + orb.radius, arena.y + arena.h - orb.radius);
 
-      // 1) Check active 360 ring attacks (independent of shrunk body radius: inner 22px, outer 44px)
       for (const p of players) {
         if (!p.alive || p.attackTimer <= 0) continue;
-        // Don't double-hit same team consecutively unless needed
         const d = Math.hypot(orb.x - p.x, orb.y - p.y);
         const outerR = ATTACK_OUTER_RADIUS + orb.radius;
         if (d <= outerR && orb.lastHitterTeam !== p.team) {
@@ -1686,10 +1681,8 @@
         }
       }
 
-      // 2) Check direct body collision (elimination)
       for (const p of players) {
         if (!p.alive) continue;
-        // Only eliminate the targeted player (or very close overlap with enemy)
         if (players[orb.targetId] !== p) continue;
         const d = Math.hypot(orb.x - p.x, orb.y - p.y);
         if (d <= p.radius + orb.radius - 2) {
@@ -1700,20 +1693,19 @@
     }
 
     function deflectOrb(hitter) {
-      hitter.attackTimer = 0; // Consume this swing so one attack can only hit the orb once
+      hitter.attackTimer = 0;
+      fakeOrb = null;
       orb.lastHitterTeam = hitter.team;
-      orb.speed *= 1.05; // NO speed cap!
+      orb.speed *= 1.05;
       orb.mult *= 1.05;
       totalHits += 1;
       maxSpeedMult = Math.max(maxSpeedMult, orb.mult);
 
-      // If opponent had Lag active, hitting the orb ends it!
       if (orb.lagActive) {
         orb.lagActive = false;
         orb.lagTimer = 0;
       }
 
-      // If hitter armed Lag skill, activate it now
       if (hitter.lagArmed) {
         hitter.lagArmed = false;
         orb.lagActive = true;
@@ -1721,29 +1713,80 @@
         playLagSound();
       }
 
-      // Pick random alive opponent
       const oppPool = players.filter(p => p.alive && p.team !== hitter.team);
       if (oppPool.length > 0) {
         const nextTarget = oppPool[Math.floor(Math.random() * oppPool.length)];
         orb.targetId = players.indexOf(nextTarget);
 
-        // Check if any opponent on the opposing team has Magnet Ball armed
+        if (hitter.cloneArmed) {
+          hitter.cloneArmed = false;
+          const otherEnemies = oppPool.filter(p => players.indexOf(p) !== orb.targetId);
+          const fakeTarget = otherEnemies.length > 0
+            ? otherEnemies[Math.floor(Math.random() * otherEnemies.length)]
+            : nextTarget;
+          fakeOrb = {
+            x: orb.x,
+            y: orb.y,
+            vx: 0,
+            vy: 0,
+            radius: orb.radius,
+            speed: orb.speed * 2,
+            targetId: players.indexOf(fakeTarget),
+            hit: false
+          };
+        }
+
         const magnetHolder = oppPool.find(p => p.magnetArmed);
         if (magnetHolder) {
           magnetHolder.magnetArmed = false;
           orb.magnetActive = true;
           orb.magnetOwnerTeam = magnetHolder.team;
-          orb.magnetTimer = 1.0; // chases my team for 1s then reverses
+          orb.magnetTimer = 1.0;
         }
       }
 
-      // Reset AI parry roll for the next volley
       players.forEach(p => p.aiParryRolled = false);
 
       spawnParticles(orb.x, orb.y, hitter.team === 'blue' ? '#38bdf8' : '#fb7185', 14, 240);
       playParrySound(orb.mult);
       hitstopTimer = Math.min(0.055, 0.018 + orb.mult * 0.004);
       shakePower = Math.min(11, 2.5 + orb.mult * 0.9);
+    }
+
+    function updateFakeOrb(dt) {
+      if (!fakeOrb || fakeOrb.hit) return;
+      const target = players[fakeOrb.targetId];
+      if (!target || !target.alive) {
+        fakeOrb = null;
+        return;
+      }
+      const dx = target.x - fakeOrb.x;
+      const dy = target.y - fakeOrb.y;
+      const dist = Math.hypot(dx, dy) || 1;
+      fakeOrb.vx = (dx / dist) * fakeOrb.speed;
+      fakeOrb.vy = (dy / dist) * fakeOrb.speed;
+      fakeOrb.x += fakeOrb.vx * dt;
+      fakeOrb.y += fakeOrb.vy * dt;
+
+      if (dist <= fakeOrb.radius + target.radius - 2) {
+        fakeOrb.hit = true;
+        fakeEffects.push({
+          x: target.x,
+          y: target.y,
+          radius: target.radius + 6,
+          life: 0.45,
+          maxLife: 0.45
+        });
+        playCloneFeintSound();
+      }
+    }
+
+    function updateFakeEffects(dt) {
+      for (let i = fakeEffects.length - 1; i >= 0; i--) {
+        fakeEffects[i].life -= dt;
+        fakeEffects[i].radius += 120 * dt;
+        if (fakeEffects[i].life <= 0) fakeEffects.splice(i, 1);
+      }
     }
 
     function eliminatePlayer(victim) {
@@ -1758,7 +1801,6 @@
       if (blueAlive === 0 || redAlive === 0) {
         endMatch(blueAlive > 0 ? 'blue' : 'red');
       } else {
-        // Respawn orb at center, pause 2 seconds before chasing next target
         spawnOrb(2.0);
       }
     }
@@ -1794,12 +1836,12 @@
       document.getElementById('hudSpeed').textContent = `${orb ? orb.mult.toFixed(2) : '1.00'}x`;
       document.getElementById('hudHits').textContent = totalHits;
 
-      // Status pills
       const statusEl = document.getElementById('hudSkillStatus');
       const pills = [];
       if (orb && orb.lagActive) pills.push(`<span class="text-purple-300">${t('lagActive')}</span>`);
       if (players.some(p => p.alive && p.magnetArmed)) pills.push(`<span class="text-amber-300">${t('magnetArmed')}</span>`);
       if (players.some(p => p.alive && p.lagArmed)) pills.push(`<span class="text-fuchsia-300">${t('lagArmed')}</span>`);
+      if (players.some(p => p.alive && p.cloneArmed)) pills.push(`<span class="text-violet-300">${t('cloneArmed')}</span>`);
       if (pills.length > 0) {
         statusEl.classList.remove('hidden');
         statusEl.innerHTML = pills.join('<span class="text-slate-600">·</span>');
@@ -1807,7 +1849,6 @@
         statusEl.classList.add('hidden');
       }
 
-      // Bottom skill badges
       const p1 = players.find(p => p.control === 'human1');
       if (p1) {
         const p1AtkKey = formatKeyCode(keybinds.p1.attack);
@@ -1842,10 +1883,8 @@
       const target = players[orb.targetId];
       if (!target) return '#f8fafc';
       if (gameMode === 'ai') {
-        // Green when chasing the human player, White otherwise
         return target.isMainPlayer ? '#22c55e' : '#f8fafc';
       } else {
-        // 2P mode: opposing team's color relative to who it is chasing
         return target.team === 'blue' ? '#ef4444' : '#3b82f6';
       }
     }
@@ -1865,13 +1904,11 @@
         ctx.translate((Math.random() - 0.5) * shakePower, (Math.random() - 0.5) * shakePower);
       }
 
-      // Draw pure rectangular arena
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
       ctx.roundRect(arena.x, arena.y, arena.w, arena.h, 18);
       ctx.fill();
 
-      // Subtle arena grid
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.06)';
       ctx.lineWidth = 1;
       const gridStep = 48;
@@ -1888,14 +1925,12 @@
         ctx.stroke();
       }
 
-      // Arena neon border
       ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.roundRect(arena.x, arena.y, arena.w, arena.h, 18);
       ctx.stroke();
 
-      // Draw Dash afterimages
       afterimages.forEach(a => {
         ctx.globalAlpha = Math.max(0, a.alpha);
         ctx.fillStyle = a.color;
@@ -1905,12 +1940,10 @@
       });
       ctx.globalAlpha = 1;
 
-      // Draw Players
       players.forEach(p => {
         if (!p.alive) return;
         const baseColor = p.team === 'blue' ? '#38bdf8' : '#fb7185';
 
-        // 360° Ring Attack (thickness = 1x BASE_RADIUS = 22px, inner 22px to outer 44px)
         if (p.attackTimer > 0) {
           const alpha = p.attackTimer / ATTACK_DURATION;
           ctx.save();
@@ -1919,23 +1952,21 @@
           ctx.strokeStyle = p.team === 'blue'
             ? `rgba(56, 189, 248, ${0.55 * alpha + 0.2})`
             : `rgba(251, 113, 133, ${0.55 * alpha + 0.2})`;
-          ctx.lineWidth = BASE_RADIUS; // 1x base radius thickness (22px)
+          ctx.lineWidth = BASE_RADIUS;
           ctx.stroke();
           ctx.restore();
         }
 
-        // Armed Skill Aura
-        if (p.magnetArmed || p.lagArmed) {
+        if (p.magnetArmed || p.lagArmed || p.cloneArmed) {
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.radius + 7, 0, Math.PI * 2);
-          ctx.strokeStyle = p.magnetArmed ? '#facc15' : '#e879f9';
+          ctx.strokeStyle = p.magnetArmed ? '#facc15' : (p.lagArmed ? '#e879f9' : '#c4b5fd');
           ctx.lineWidth = 2.5;
           ctx.setLineDash([5, 5]);
           ctx.stroke();
           ctx.setLineDash([]);
         }
 
-        // Attack Cooldown Ring Indicator
         if (p.attackCooldown > 0) {
           const frac = p.attackCooldown / ATTACK_COOLDOWN;
           ctx.beginPath();
@@ -1945,13 +1976,11 @@
           ctx.stroke();
         }
 
-        // Main Player Circle
         ctx.fillStyle = p.attackCooldown > 0 ? (p.team === 'blue' ? '#0284c7' : '#e11d48') : baseColor;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fill();
 
-        // Crisp inner highlight & facing dot
         ctx.strokeStyle = 'rgba(255,255,255,0.6)';
         ctx.lineWidth = 2;
         ctx.stroke();
@@ -1961,7 +1990,6 @@
         ctx.arc(p.x + p.facingX * (p.radius * 0.52), p.y + p.facingY * (p.radius * 0.52), 4, 0, Math.PI * 2);
         ctx.fill();
 
-        // Compact Skill Cooldown Bar above every alive player's head
         const maxSkillCd = skillCooldownOf(p.skill);
         const skillReadyFrac = Math.max(0, Math.min(1, 1 - p.skillCooldown / maxSkillCd));
         const barW = 34;
@@ -1992,7 +2020,6 @@
         ctx.roundRect(barX, barY, barW, barH, 3);
         ctx.stroke();
 
-        // Badge for human player
         if (p.isMainPlayer) {
           ctx.fillStyle = '#f8fafc';
           ctx.font = 'bold 10px Inter, sans-serif';
@@ -2005,7 +2032,6 @@
           ctx.fillText('2P', p.x, barY - 5);
         }
 
-        // First 3 seconds: display player's own equipped skill name above head
         if ((p.control === 'human1' || p.control === 'human2') && matchTime < 3.0) {
           const fadeAlpha = matchTime > 2.2 ? Math.max(0, (3.0 - matchTime) / 0.8) : 1.0;
           ctx.save();
@@ -2034,13 +2060,11 @@
         }
       });
 
-      // Draw Orb
       if (orb && (gameState === 'playing' || gameState === 'countdown')) {
         const visible = !orb.lagActive || orb.lagTimer < 0.2;
         if (visible) {
           const color = getOrbColor();
 
-          // Subtle countdown ring during the 2-second center respawn pause
           if (orb.respawnPause > 0) {
             const frac = orb.respawnPause / 2.0;
             ctx.beginPath();
@@ -2064,7 +2088,31 @@
         }
       }
 
-      // Draw Particles
+      if (fakeOrb && !fakeOrb.hit) {
+        ctx.save();
+        ctx.globalAlpha = 0.45;
+        ctx.beginPath();
+        ctx.arc(fakeOrb.x, fakeOrb.y, fakeOrb.radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#c4b5fd';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      fakeEffects.forEach(ef => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ef.life / ef.maxLife);
+        ctx.beginPath();
+        ctx.arc(ef.x, ef.y, ef.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = '#c4b5fd';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      });
+
       particles.forEach(pt => {
         ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
         ctx.fillStyle = pt.color;
@@ -2072,7 +2120,6 @@
       });
       ctx.globalAlpha = 1;
 
-      // Countdown Overlay
       if (gameState === 'countdown') {
         ctx.fillStyle = 'rgba(248, 250, 252, 0.92)';
         ctx.font = 'bold 56px Fredoka, Inter, sans-serif';
@@ -2101,7 +2148,6 @@
         ctx.translate((Math.random() - 0.5) * frame.shake, (Math.random() - 0.5) * frame.shake);
       }
 
-      // Rectangular arena
       ctx.fillStyle = '#0f172a';
       ctx.beginPath();
       ctx.roundRect(rArena.x, rArena.y, rArena.w, rArena.h, 18);
@@ -2129,7 +2175,6 @@
       ctx.roundRect(rArena.x, rArena.y, rArena.w, rArena.h, 18);
       ctx.stroke();
 
-      // Draw recorded movement trails up to current replay time
       if (savedReplay && Array.isArray(savedReplay.movementLog)) {
         savedReplay.movementLog.forEach(track => {
           if (!track || !Array.isArray(track.points) || track.points.length < 2) return;
@@ -2169,7 +2214,6 @@
         }
       }
 
-      // Afterimages
       (frame.afterimages || []).forEach(a => {
         ctx.globalAlpha = Math.max(0, a.alpha);
         ctx.fillStyle = a.color;
@@ -2179,7 +2223,6 @@
       });
       ctx.globalAlpha = 1;
 
-      // Players
       (frame.players || []).forEach(p => {
         if (!p.alive) return;
         const px = p.x * w;
@@ -2199,10 +2242,10 @@
           ctx.restore();
         }
 
-        if (p.magnetArmed || p.lagArmed) {
+        if (p.magnetArmed || p.lagArmed || p.cloneArmed) {
           ctx.beginPath();
           ctx.arc(px, py, p.radius + 7, 0, Math.PI * 2);
-          ctx.strokeStyle = p.magnetArmed ? '#facc15' : '#e879f9';
+          ctx.strokeStyle = p.magnetArmed ? '#facc15' : (p.lagArmed ? '#e879f9' : '#c4b5fd');
           ctx.lineWidth = 2.5;
           ctx.setLineDash([5, 5]);
           ctx.stroke();
@@ -2232,7 +2275,6 @@
         ctx.arc(px + p.facingX * (p.radius * 0.52), py + p.facingY * (p.radius * 0.52), 4, 0, Math.PI * 2);
         ctx.fill();
 
-        // Skill cooldown bar above head
         const maxSkillCd = p.maxSkillCooldown || skillCooldownOf(p.skill);
         const skillReadyFrac = Math.max(0, Math.min(1, 1 - p.skillCooldown / maxSkillCd));
         const barW = 34;
@@ -2275,7 +2317,6 @@
           ctx.fillText('2P', px, barY - 5);
         }
 
-        // First 3 seconds label
         if (p.isHuman && frame.time < 3.0) {
           const fadeAlpha = frame.time > 2.2 ? Math.max(0, (3.0 - frame.time) / 0.8) : 1.0;
           ctx.save();
@@ -2304,7 +2345,6 @@
         }
       });
 
-      // Orb
       if (frame.orb && frame.orb.visible) {
         const ox = frame.orb.x * w;
         const oy = frame.orb.y * h;
@@ -2332,7 +2372,31 @@
         ctx.stroke();
       }
 
-      // Particles
+      if (frame.fakeOrb && !frame.fakeOrb.hit) {
+        ctx.save();
+        ctx.globalAlpha = 0.45;
+        ctx.beginPath();
+        ctx.arc(frame.fakeOrb.x * w, frame.fakeOrb.y * h, frame.fakeOrb.radius, 0, Math.PI * 2);
+        ctx.fillStyle = '#c4b5fd';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      (frame.fakeEffects || []).forEach(ef => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, ef.life / ef.maxLife);
+        ctx.beginPath();
+        ctx.arc(ef.x * w, ef.y * h, ef.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = '#c4b5fd';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+      });
+
       (frame.particles || []).forEach(pt => {
         ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
         ctx.fillStyle = pt.color;
@@ -2343,7 +2407,6 @@
       ctx.restore();
     }
 
-    // Boot
     loadSettings();
     applyTranslations();
     requestAnimationFrame(loop);
