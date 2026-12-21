@@ -74,6 +74,20 @@
       height: 100%;
     }
 
+    .mobile-control-el {
+      position: fixed;
+      touch-action: none;
+      z-index: 35;
+      transform-origin: center center;
+    }
+
+    .layout-edit-active .mobile-control-el {
+      outline: 2px dashed rgba(56, 189, 248, 0.9);
+      outline-offset: 6px;
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.35);
+      cursor: grab;
+    }
+
     .nice-scroll::-webkit-scrollbar {
       width: 6px;
     }
@@ -106,12 +120,12 @@
       <span>📜</span>
       <span data-i18n="updateHistory">Update History</span>
     </button>
-    <button id="btnOpenSettings" onclick="openSettings()" class="arcade-btn glass-panel px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-100 flex items-center gap-1.5 cursor-pointer">
+    <button id="btnOpenSettings" onclick="handleTopRightSettingsBtn()" class="arcade-btn glass-panel px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-100 flex items-center gap-1.5 cursor-pointer">
       <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
       </svg>
-      <span data-i18n="setting">Setting</span>
+      <span id="settingsBtnLabel" data-i18n="setting">Setting</span>
     </button>
   </div>
 
@@ -151,6 +165,32 @@
       <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[11px] text-amber-300 font-mono" id="p2SkillCd">O · RDY</span>
       <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[11px] text-rose-300 font-mono" id="p2AtkCd">U · RDY</span>
     </div>
+  </div>
+
+  <!-- MOBILE CONTROLS OVERLAY -->
+  <div id="mobileControls" class="hidden">
+    <!-- Circular Virtual Joystick (Bottom-Left) -->
+    <div id="mobileJoystick" class="mobile-control-el w-32 h-32 rounded-full bg-slate-900/55 border-2 border-sky-400/50 backdrop-blur-md flex items-center justify-center shadow-2xl">
+      <div class="w-20 h-20 rounded-full border border-sky-300/20 pointer-events-none"></div>
+      <div id="mobileJoystickKnob" class="absolute w-14 h-14 rounded-full bg-gradient-to-br from-sky-400 to-blue-600 border-2 border-white/80 shadow-lg pointer-events-none"></div>
+    </div>
+
+    <!-- Skill Button (Bottom-Right) -->
+    <button id="mobileSkillBtn" type="button" class="mobile-control-el w-20 h-20 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 border-2 border-amber-100/80 text-slate-950 font-extrabold text-xs flex flex-col items-center justify-center shadow-[0_8px_24px_rgba(245,158,11,0.45)] active:scale-95">
+      <span data-i18n="skill">Skill</span>
+      <span id="mobileSkillCdText" class="text-[10px] font-mono opacity-85">RDY</span>
+    </button>
+
+    <!-- Attack Button (Bottom-Right) -->
+    <button id="mobileAttackBtn" type="button" class="mobile-control-el w-24 h-24 rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 border-2 border-white/85 text-white font-extrabold text-sm flex flex-col items-center justify-center shadow-[0_10px_28px_rgba(56,189,248,0.5)] active:scale-95">
+      <span data-i18n="attack">Attack</span>
+      <span id="mobileAttackCdText" class="text-[10px] font-mono opacity-90">RDY</span>
+    </button>
+  </div>
+
+  <!-- Layout Edit Hint Banner -->
+  <div id="layoutEditBanner" class="hidden fixed top-14 left-1/2 -translate-x-1/2 z-40 glass-panel px-4 py-1.5 rounded-xl text-xs font-bold text-sky-300 border border-sky-400/40 pointer-events-none text-center" data-i18n="layoutEditHint">
+    Drag to move buttons · Pinch on a button to resize · Tap Done when finished
   </div>
 
   <!-- HOME / MENU OVERLAY -->
@@ -322,6 +362,16 @@
         </div>
       </div>
 
+      <!-- Device Mode Toggle (Computer / Mobile) -->
+      <div class="mb-4">
+        <label class="block text-xs font-bold text-slate-300 mb-2" data-i18n="deviceMode">Control Mode</label>
+        <div class="grid grid-cols-2 gap-2 mb-2">
+          <button id="modeComputerBtn" onclick="setDeviceMode('computer')" class="py-2 rounded-xl text-sm font-bold border transition cursor-pointer" data-i18n="computer">Computer</button>
+          <button id="modeMobileBtn" onclick="setDeviceMode('mobile')" class="py-2 rounded-xl text-sm font-bold border transition cursor-pointer" data-i18n="mobile">Mobile</button>
+        </div>
+        <button id="btnButtonLayout" onclick="enterButtonLayoutMode()" class="hidden w-full py-2 rounded-xl text-xs font-extrabold bg-amber-400/20 hover:bg-amber-400/30 text-amber-300 border border-amber-400/40 transition cursor-pointer" data-i18n="buttonLayout">Button Layout</button>
+      </div>
+
       <!-- Volume Slider -->
       <div class="mb-5">
         <div class="flex items-center justify-between mb-2">
@@ -367,6 +417,12 @@
     // 1. TRANSLATIONS & TEAM PALETTE
     // =========================================================================
     const UPDATE_HISTORY_ENTRIES = [
+      {
+        tagEn: "Latest · 5x Zig-Zag Weave & Mobile Controls / Button Layout",
+        tagZh: "最新更新 · Zig-Zag 晃動幅度 ×5 與手機操作 / 按鈕排版模式",
+        descEn: "Multiplied Zig-Zag perpendicular weave amplitude by 5x without reducing forward speed toward the target, added [Computer] / [Mobile] mode with virtual joystick, Skill/Attack buttons, pinch-to-zoom and drag-to-pan, plus a Button Layout editor.",
+        descZh: "將 Zig-Zag 之字形技能的垂直晃動幅度放大 5 倍（不影響往目標的移動速度）；設定新增 [電腦] / [手機] 模式，支援圓形控制桿、技能與攻擊按鈕、雙指縮放與滑動移動鏡頭，並提供按鈕位置與大小自訂模式。"
+      },
       {
         tagEn: "Latest · 0.1x Replay Finish (Final 0.7s)",
         tagZh: "最新更新 · 回放最後 0.7 秒 0.1x 慢動作",
@@ -513,6 +569,12 @@
         play: "Play",
         restart: "Restart",
         exitReplay: "Exit Replay",
+        deviceMode: "Control Mode",
+        computer: "Computer",
+        mobile: "Mobile",
+        buttonLayout: "Button Layout",
+        done: "Done",
+        layoutEditHint: "Drag to move buttons · Pinch on a button to resize · Tap Done when finished",
         descDash: "Dash (CD 5s): Surge forward 5 body diameters in your movement direction.",
         descMagnet: "Magnet Ball (CD 10s): After next hit, chases your team 1s then reverses to a random opponent.",
         descLag: "Lag (CD 10s): On your next hit, orb blinks 0.2s visible every 0.5s until an opponent hits it.",
@@ -582,6 +644,12 @@
         play: "播放",
         restart: "重播",
         exitReplay: "離開回放",
+        deviceMode: "操作模式",
+        computer: "電腦",
+        mobile: "手機",
+        buttonLayout: "按鈕排版",
+        done: "完成",
+        layoutEditHint: "拖曳調整按鈕位置 · 雙指在按鈕上縮放大小 · 完成後點擊右上角「完成」",
         descDash: "衝刺 (CD 5s)：向移動方向快速突進 5 個身體直徑。",
         descMagnet: "磁力球 (CD 10s)：擊球後先追我方 1 秒，再突然折返追隨機敵人。",
         descLag: "閃現 (CD 10s)：自己打到球後，球每 0.5 秒顯示 0.2 秒，直到敵人打到球時解除。",
@@ -593,6 +661,16 @@
 
     let currentLang = 'en';
     let sfxVolume = 0.7;
+    let deviceMode = 'computer';
+    let layoutEditMode = false;
+
+    const DEFAULT_MOBILE_LAYOUT = {
+      joystick: { x: 88, yOffsetBottom: 92, scale: 1.0 },
+      skill: { xOffsetRight: 158, yOffsetBottom: 78, scale: 1.0 },
+      attack: { xOffsetRight: 70, yOffsetBottom: 112, scale: 1.0 }
+    };
+    let mobileLayout = JSON.parse(JSON.stringify(DEFAULT_MOBILE_LAYOUT));
+    let mobileJoyVec = { x: 0, y: 0 };
 
     const DEFAULT_KEYBINDS = {
       p1: { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', attack: 'KeyE', skill: 'KeyQ' },
@@ -632,6 +710,16 @@
               p2: { ...DEFAULT_KEYBINDS.p2, ...parsed.keybinds.p2 }
             };
           }
+          if (parsed.deviceMode === 'computer' || parsed.deviceMode === 'mobile') {
+            deviceMode = parsed.deviceMode;
+          }
+          if (parsed.mobileLayout) {
+            mobileLayout = {
+              joystick: { ...DEFAULT_MOBILE_LAYOUT.joystick, ...(parsed.mobileLayout.joystick || {}) },
+              skill: { ...DEFAULT_MOBILE_LAYOUT.skill, ...(parsed.mobileLayout.skill || {}) },
+              attack: { ...DEFAULT_MOBILE_LAYOUT.attack, ...(parsed.mobileLayout.attack || {}) }
+            };
+          }
         }
       } catch (e) {}
       document.getElementById('volumeSlider').value = Math.round(sfxVolume * 100);
@@ -643,9 +731,104 @@
         localStorage.setItem('oopsOrbSettings_v1', JSON.stringify({
           lang: currentLang,
           volume: sfxVolume,
-          keybinds
+          keybinds,
+          deviceMode,
+          mobileLayout
         }));
       } catch (e) {}
+    }
+
+    function setDeviceMode(mode) {
+      deviceMode = mode === 'mobile' ? 'mobile' : 'computer';
+      saveSettings();
+      playClickSound();
+      applyDeviceModeUI();
+      updateMobileControlsVisibility();
+    }
+
+    function applyDeviceModeUI() {
+      const compBtn = document.getElementById('modeComputerBtn');
+      const mobBtn = document.getElementById('modeMobileBtn');
+      const layoutBtn = document.getElementById('btnButtonLayout');
+      if (compBtn && mobBtn) {
+        if (deviceMode === 'computer') {
+          compBtn.className = "py-2 rounded-xl text-sm font-bold border border-sky-400 bg-sky-500/20 text-sky-300 cursor-pointer";
+          mobBtn.className = "py-2 rounded-xl text-sm font-bold border border-slate-700 bg-slate-900 text-slate-400 cursor-pointer";
+        } else {
+          mobBtn.className = "py-2 rounded-xl text-sm font-bold border border-sky-400 bg-sky-500/20 text-sky-300 cursor-pointer";
+          compBtn.className = "py-2 rounded-xl text-sm font-bold border border-slate-700 bg-slate-900 text-slate-400 cursor-pointer";
+        }
+      }
+      if (layoutBtn) layoutBtn.classList.toggle('hidden', deviceMode !== 'mobile');
+      applyMobileLayoutPositions();
+    }
+
+    function applyMobileLayoutPositions() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const joy = document.getElementById('mobileJoystick');
+      const skill = document.getElementById('mobileSkillBtn');
+      const atk = document.getElementById('mobileAttackBtn');
+      if (joy) {
+        const sc = clamp(mobileLayout.joystick.scale || 1, 0.5, 2.2);
+        const cx = clamp(mobileLayout.joystick.x ?? 88, 30, w - 30);
+        const cy = clamp(h - (mobileLayout.joystick.yOffsetBottom ?? 92), 60, h - 30);
+        joy.style.left = `${cx - 64}px`;
+        joy.style.top = `${cy - 64}px`;
+        joy.style.transform = `scale(${sc})`;
+      }
+      if (skill) {
+        const sc = clamp(mobileLayout.skill.scale || 1, 0.5, 2.2);
+        const cx = clamp(w - (mobileLayout.skill.xOffsetRight ?? 158), 30, w - 30);
+        const cy = clamp(h - (mobileLayout.skill.yOffsetBottom ?? 78), 60, h - 30);
+        skill.style.left = `${cx - 40}px`;
+        skill.style.top = `${cy - 40}px`;
+        skill.style.transform = `scale(${sc})`;
+      }
+      if (atk) {
+        const sc = clamp(mobileLayout.attack.scale || 1, 0.5, 2.2);
+        const cx = clamp(w - (mobileLayout.attack.xOffsetRight ?? 70), 30, w - 30);
+        const cy = clamp(h - (mobileLayout.attack.yOffsetBottom ?? 112), 60, h - 30);
+        atk.style.left = `${cx - 48}px`;
+        atk.style.top = `${cy - 48}px`;
+        atk.style.transform = `scale(${sc})`;
+      }
+    }
+
+    function updateMobileControlsVisibility() {
+      const container = document.getElementById('mobileControls');
+      if (!container) return;
+      const shouldShow = deviceMode === 'mobile' && (layoutEditMode || gameState === 'playing' || gameState === 'countdown');
+      container.classList.toggle('hidden', !shouldShow);
+      container.classList.toggle('layout-edit-active', layoutEditMode);
+      const banner = document.getElementById('layoutEditBanner');
+      if (banner) banner.classList.toggle('hidden', !layoutEditMode);
+      const lbl = document.getElementById('settingsBtnLabel');
+      if (lbl) lbl.textContent = layoutEditMode ? t('done') : t('setting');
+      applyMobileLayoutPositions();
+    }
+
+    function handleTopRightSettingsBtn() {
+      if (layoutEditMode) {
+        exitButtonLayoutMode();
+      } else {
+        openSettings();
+      }
+    }
+
+    function enterButtonLayoutMode() {
+      playClickSound();
+      if (deviceMode !== 'mobile') setDeviceMode('mobile');
+      document.getElementById('settingsModal').classList.add('hidden');
+      layoutEditMode = true;
+      updateMobileControlsVisibility();
+    }
+
+    function exitButtonLayoutMode() {
+      playClickSound();
+      layoutEditMode = false;
+      saveSettings();
+      updateMobileControlsVisibility();
     }
 
     function t(key) {
@@ -762,6 +945,8 @@
       updateControlHints();
       renderKeybindingsUI();
       renderUpdateHistoryUI();
+      applyDeviceModeUI();
+      updateMobileControlsVisibility();
       renderAiLevelControls(true);
     }
 
@@ -1387,61 +1572,275 @@
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
 
-    function resolveSkill(choice) {
-      if (choice === 'Random') return SKILLS[Math.floor(Math.random() * SKILLS.length)];
-      return choice;
-    }
+    // =========================================================================
+    // 4B. MOBILE CONTROLS & MULTI-TOUCH CAMERA GESTURES
+    // =========================================================================
+    function bindMobileControlElement(el, keyName, halfSize, isFromRight) {
+      if (!el) return;
+      let dragStart = null;
+      let pinchStart = null;
+      let mouseDragStart = null;
 
-    function skillCooldownOf(skill) {
-      return skill === 'Dash' ? 5 : 10;
-    }
+      el.addEventListener('touchstart', e => {
+        if (!layoutEditMode) {
+          if (keyName === 'skill') {
+            e.preventDefault();
+            const p1 = players.find(p => p.alive && p.control === 'human1');
+            if (p1 && gameState === 'playing') triggerSkill(p1);
+          } else if (keyName === 'attack') {
+            e.preventDefault();
+            const p1 = players.find(p => p.alive && p.control === 'human1');
+            if (p1 && gameState === 'playing') triggerAttack(p1);
+          }
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.touches.length === 1) {
+          const t0 = e.touches[0];
+          const rect = el.getBoundingClientRect();
+          dragStart = {
+            cx: rect.left + rect.width / 2,
+            cy: rect.top + rect.height / 2,
+            tx: t0.clientX,
+            ty: t0.clientY
+          };
+          pinchStart = null;
+        } else if (e.touches.length >= 2) {
+          const d = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          pinchStart = { dist: Math.max(10, d), scale: mobileLayout[keyName].scale || 1 };
+          dragStart = null;
+        }
+      }, { passive: false });
 
-    function localizedSkillName(skill) {
-      if (skill === 'Dash') return t('skillDash');
-      if (skill === 'Magnet Ball') return t('skillMagnet');
-      if (skill === 'Lag') return t('skillLag');
-      if (skill === 'Clone') return t('skillClone');
-      if (skill === 'Zig-Zag') return t('skillZigZag');
-      return skill;
-    }
+      el.addEventListener('touchmove', e => {
+        if (!layoutEditMode) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        if (e.touches.length === 1 && dragStart) {
+          const t0 = e.touches[0];
+          const newCx = clamp(dragStart.cx + (t0.clientX - dragStart.tx), 30, w - 30);
+          const newCy = clamp(dragStart.cy + (t0.clientY - dragStart.ty), 60, h - 30);
+          if (isFromRight) {
+            mobileLayout[keyName].xOffsetRight = w - newCx;
+          } else {
+            mobileLayout[keyName].x = newCx;
+          }
+          mobileLayout[keyName].yOffsetBottom = h - newCy;
+          applyMobileLayoutPositions();
+        } else if (e.touches.length >= 2 && pinchStart) {
+          const d = Math.hypot(
+            e.touches[0].clientX - e.touches[1].clientX,
+            e.touches[0].clientY - e.touches[1].clientY
+          );
+          mobileLayout[keyName].scale = clamp(pinchStart.scale * (d / pinchStart.dist), 0.5, 2.2);
+          applyMobileLayoutPositions();
+        }
+      }, { passive: false });
+      // Mouse & Pointer unified drag support for Button Layout (works reliably on desktop & mobile)
+      let activePointerId = null;
+      el.addEventListener('pointerdown', e => {
+        if (!layoutEditMode) {
+          if (keyName === 'skill') {
+            e.preventDefault();
+            const p1 = players.find(p => p.alive && p.control === 'human1');
+            if (p1 && gameState === 'playing') triggerSkill(p1);
+          } else if (keyName === 'attack') {
+            e.preventDefault();
+            const p1 = players.find(p => p.alive && p.control === 'human1');
+            if (p1 && gameState === 'playing') triggerAttack(p1);
+          }
+          return;
+        }
+        e.preventDefault();
+        e.stopPropagation();
+        activePointerId = e.pointerId;
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+        const rect = el.getBoundingClientRect();
+        mouseDragStart = {
+          cx: rect.left + rect.width / 2,
+          cy: rect.top + rect.height / 2,
+          mx: e.clientX,
+          my: e.clientY
+        };
+      });
 
-    function startMatch(mode) {
-      ensureAudio();
-      playClickSound();
-      if (document.activeElement && typeof document.activeElement.blur === 'function') {
-        document.activeElement.blur();
-      }
-      Object.keys(keys).forEach(k => { keys[k] = false; });
-      gameMode = mode;
-      let teamCount = mode === 'ai'
-        ? Math.max(2, Math.min(100, Math.floor(Number(document.getElementById('aiTeamCount').value) || 2)))
-        : 2;
-      let teamSize = mode === 'ai'
-        ? Math.max(1, Math.min(3, Math.floor(Number(document.getElementById('aiTeamSize').value) || 1)))
-        : 1;
-      if (teamCount > 8) teamSize = 1;
-      const p1SkillChoice = mode === 'ai'
-        ? document.getElementById('aiPlayerSkill').value
-        : document.getElementById('p1SkillSelect').value;
-      const p2SkillChoice = mode === '2p' ? document.getElementById('p2SkillSelect').value : 'Random';
+      el.addEventListener('pointermove', e => {
+        if (!layoutEditMode || !mouseDragStart || e.pointerId !== activePointerId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const newCx = clamp(mouseDragStart.cx + (e.clientX - mouseDragStart.mx), 30, w - 30);
+        const newCy = clamp(mouseDragStart.cy + (e.clientY - mouseDragStart.my), 60, h - 30);
+        if (isFromRight) {
+          mobileLayout[keyName].xOffsetRight = w - newCx;
+        } else {
+          mobileLayout[keyName].x = newCx;
+        }
+        mobileLayout[keyName].yOffsetBottom = h - newCy;
+        applyMobileLayoutPositions();
+      });
 
-      lastMatchConfig = {
-        mode,
-        teamCount,
-        teamSize,
-        p1SkillChoice,
-        p2SkillChoice,
-        teamAiLevels: [...teamAiLevels],
-        memberAiLevels: memberAiLevels.map(arr => [...arr])
+      const endPointerDrag = e => {
+        if (activePointerId !== e.pointerId) return;
+        activePointerId = null;
+        mouseDragStart = null;
       };
-      launchFromConfig(lastMatchConfig);
+      el.addEventListener('pointerup', endPointerDrag);
+      el.addEventListener('pointercancel', endPointerDrag);
+
+      el.addEventListener('wheel', e => {
+        if (!layoutEditMode) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const factor = e.deltaY < 0 ? 1.08 : 1 / 1.08;
+        mobileLayout[keyName].scale = clamp((mobileLayout[keyName].scale || 1) * factor, 0.5, 2.2);
+        applyMobileLayoutPositions();
+      }, { passive: false });
     }
 
-    function playAgain() {
-      playClickSound();
-      if (lastMatchConfig) launchFromConfig(lastMatchConfig);
-    }
+    (function initMobileJoystick() {
+      const joy = document.getElementById('mobileJoystick');
+      const knob = document.getElementById('mobileJoystickKnob');
+      if (!joy || !knob) return;
+      let joyTouchId = null;
 
+      function updateJoyFromPoint(clientX, clientY) {
+        const rect = joy.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = Math.max(24, rect.width * 0.34);
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxR) {
+          dx = (dx / dist) * maxR;
+          dy = (dy / dist) * maxR;
+        }
+        mobileJoyVec.x = dx / maxR;
+        mobileJoyVec.y = dy / maxR;
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+      }
+
+      let joyPointerId = null;
+      joy.addEventListener('pointerdown', e => {
+        if (layoutEditMode) return;
+        e.preventDefault();
+        e.stopPropagation();
+        joyPointerId = e.pointerId;
+        try { joy.setPointerCapture(e.pointerId); } catch (_) {}
+        updateJoyFromPoint(e.clientX, e.clientY);
+      });
+
+      joy.addEventListener('pointermove', e => {
+        if (layoutEditMode || joyPointerId !== e.pointerId) return;
+        e.preventDefault();
+        e.stopPropagation();
+        updateJoyFromPoint(e.clientX, e.clientY);
+      });
+
+      const resetJoyPointer = e => {
+        if (joyPointerId !== e.pointerId) return;
+        joyPointerId = null;
+        mobileJoyVec.x = 0;
+        mobileJoyVec.y = 0;
+        knob.style.transform = 'translate(0px, 0px)';
+      };
+      joy.addEventListener('pointerup', resetJoyPointer);
+      joy.addEventListener('pointercancel', resetJoyPointer);
+
+      joy.addEventListener('touchstart', e => {
+        if (layoutEditMode) return;
+        e.preventDefault();
+        if (e.changedTouches.length > 0 && joyTouchId === null) {
+          joyTouchId = e.changedTouches[0].identifier;
+          updateJoyFromPoint(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+        }
+      }, { passive: false });
+
+      joy.addEventListener('touchmove', e => {
+        if (layoutEditMode) return;
+        e.preventDefault();
+        for (let i = 0; i < e.touches.length; i++) {
+          if (e.touches[i].identifier === joyTouchId) {
+            updateJoyFromPoint(e.touches[i].clientX, e.touches[i].clientY);
+            break;
+          }
+        }
+      }, { passive: false });
+
+      const resetJoy = e => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === joyTouchId) {
+            joyTouchId = null;
+            mobileJoyVec.x = 0;
+            mobileJoyVec.y = 0;
+            knob.style.transform = 'translate(0px, 0px)';
+            break;
+          }
+        }
+      };
+      joy.addEventListener('touchend', resetJoy, { passive: true });
+      joy.addEventListener('touchcancel', resetJoy, { passive: true });
+
+      bindMobileControlElement(joy, 'joystick', 64, false);
+      bindMobileControlElement(document.getElementById('mobileSkillBtn'), 'skill', 40, true);
+      bindMobileControlElement(document.getElementById('mobileAttackBtn'), 'attack', 48, true);
+    })();
+
+    // Canvas two-finger pinch zoom & single-finger camera pan
+    let canvasPinchDist = null;
+    let canvasPanTouch = null;
+    canvas.addEventListener('touchstart', e => {
+      if (gameState === 'menu' || layoutEditMode) return;
+      if (e.touches.length === 1) {
+        canvasPanTouch = { id: e.touches[0].identifier, x: e.touches[0].clientX, y: e.touches[0].clientY };
+        canvasPinchDist = null;
+      } else if (e.touches.length >= 2) {
+        canvasPinchDist = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        canvasPanTouch = null;
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchmove', e => {
+      if (gameState === 'menu' || layoutEditMode) return;
+      e.preventDefault();
+      const scale = Math.max(0.5, Math.min(5, cameraZoom));
+      const arenaCx = worldBounds.x + worldBounds.w / 2;
+      const arenaCy = worldBounds.y + worldBounds.h / 2;
+      if (e.touches.length >= 2 && canvasPinchDist) {
+        const d = Math.hypot(
+          e.touches[0].clientX - e.touches[1].clientX,
+          e.touches[0].clientY - e.touches[1].clientY
+        );
+        cameraZoom = Math.max(0.5, Math.min(5.0, cameraZoom * (d / Math.max(10, canvasPinchDist))));
+        canvasPinchDist = d;
+      } else if (e.touches.length === 1 && canvasPanTouch) {
+        const t0 = e.touches[0];
+        const dx = t0.clientX - canvasPanTouch.x;
+        const dy = t0.clientY - canvasPanTouch.y;
+        canvasPanTouch.x = t0.clientX;
+        canvasPanTouch.y = t0.clientY;
+        const maxOffsetX = Math.max(worldBounds.w * 0.6, Math.abs(arenaCx - worldBounds.x) * (1 + 1 / scale));
+        const maxOffsetY = Math.max(worldBounds.h * 0.6, Math.abs(arenaCy - worldBounds.y) * (1 + 1 / scale));
+        cameraTargetWorld.x = clamp((cameraTargetWorld.x ?? arenaCx) - dx / scale, arenaCx - maxOffsetX, arenaCx + maxOffsetX);
+        cameraTargetWorld.y = clamp((cameraTargetWorld.y ?? arenaCy) - dy / scale, arenaCy - maxOffsetY, arenaCy + maxOffsetY);
+      }
+    }, { passive: false });
+
+    canvas.addEventListener('touchend', e => {
+      if (e.touches.length < 2) canvasPinchDist = null;
+      if (e.touches.length === 0) canvasPanTouch = null;
+    }, { passive: true });
     function returnToHome() {
       playClickSound();
       gameState = 'menu';
@@ -1453,121 +1852,74 @@
       document.getElementById('bottomHud').classList.add('hidden');
       document.getElementById('btnInGameMenu').classList.add('hidden');
       document.getElementById('homeScreen').classList.remove('hidden');
+      updateMobileControlsVisibility();
     }
 
-    function launchFromConfig(cfg) {
-      players = [];
-      fakeOrb = null;
-      fakeEffects = [];
-      particles = [];
-      afterimages = [];
-      totalHits = 0;
-      maxSpeedMult = 1;
-      matchTime = 0;
-      hitstopTimer = 0;
-      shakePower = 0;
-      cameraZoom = 1.0;
-      dragState.active = false;
-      cameraTargetWorld.x = worldBounds.x + worldBounds.w / 2;
-      cameraTargetWorld.y = worldBounds.y + worldBounds.h / 2;
-      cameraAnchorWorld.x = worldBounds.x + worldBounds.w / 2;
-      cameraAnchorWorld.y = worldBounds.y + worldBounds.h / 2;
+    function skillCooldownOf(skill) {
+      return skill === 'Dash' ? 5 : 10;
+    }
 
-      const tCount = Math.max(2, Math.min(100, cfg.teamCount || 2));
-      const tSize = tCount > 8 ? 1 : Math.max(1, Math.min(3, cfg.teamSize || 1));
-      computeWorldMetrics();
-
-      const cx = worldBounds.x + worldBounds.w / 2;
-      const cy = worldBounds.y + worldBounds.h / 2;
-
-      for (let ti = 0; ti < tCount; ti++) {
-        const tc = TEAM_COLORS[ti % TEAM_COLORS.length];
-        const teamLv = cfg.teamAiLevels ? (cfg.teamAiLevels[ti] ?? 50) : 50;
-
-        let baseX, baseY;
-        if (tCount === 2) {
-          baseX = ti === 0 ? worldBounds.x + worldBounds.w * 0.2 : worldBounds.x + worldBounds.w * 0.8;
-          baseY = cy;
-        } else {
-          const angle = Math.PI + (ti / tCount) * Math.PI * 2;
-          baseX = cx + Math.cos(angle) * (worldBounds.w * 0.36);
-          baseY = cy + Math.sin(angle) * (worldBounds.h * 0.34);
-        }
-
-        for (let i = 0; i < tSize; i++) {
-          const offsetY = (i - (tSize - 1) / 2) * 54;
-          const px = clamp(baseX, worldBounds.x + PLAYER_RADIUS + 8, worldBounds.x + worldBounds.w - PLAYER_RADIUS - 8);
-          const py = clamp(baseY + offsetY, worldBounds.y + PLAYER_RADIUS + 8, worldBounds.y + worldBounds.h - PLAYER_RADIUS - 8);
-
-          const isHuman1 = (ti === 0 && i === 0);
-          const isHuman2 = (cfg.mode === '2p' && ti === 1 && i === 0);
-          const control = isHuman1 ? 'human1' : (isHuman2 ? 'human2' : 'ai');
-          const skill = isHuman1
-            ? resolveSkill(cfg.p1SkillChoice)
-            : (isHuman2 ? resolveSkill(cfg.p2SkillChoice) : resolveSkill('Random'));
-          const memberIdx = ti === 0 ? (i - 1) : i;
-          const perMemberLv = (cfg.memberAiLevels && cfg.memberAiLevels[ti] && memberIdx >= 0)
-            ? cfg.memberAiLevels[ti][memberIdx]
-            : undefined;
-          const aiLv = (isHuman1 || isHuman2) ? 100 : (perMemberLv ?? teamLv);
-
-          players.push(createPlayer(tc.id, control, px, py, skill, aiLv, isHuman1));
-        }
+    function resolveSkill(choice) {
+      if (choice === 'Random' || !SKILLS.includes(choice)) {
+        return SKILLS[Math.floor(Math.random() * SKILLS.length)];
       }
+      return choice;
+    }
 
-      spawnOrb(0);
-      countdownTimer = 2.0;
-      gameState = 'countdown';
+    function localizedSkillName(skill) {
+      if (skill === 'Dash') return t('skillDash');
+      if (skill === 'Magnet Ball') return t('skillMagnet');
+      if (skill === 'Lag') return t('skillLag');
+      if (skill === 'Clone') return t('skillClone');
+      if (skill === 'Zig-Zag') return t('skillZigZag');
+      return skill;
+    }
 
+    function getNormalizedArenaBounds() {
       const vw = Math.max(1, window.innerWidth);
       const vh = Math.max(1, window.innerHeight);
-
-      activeRecording = {
-        mode: cfg.mode,
-        duration: 0,
-        frames: [],
-        movementLog: players.map(p => ({
-          team: p.team,
-          control: p.control,
-          isMainPlayer: p.isMainPlayer,
-          points: [{ time: 0, x: p.x / vw, y: p.y / vh, alive: p.alive }]
-        })),
-        orbPath: orb ? [{
-          time: 0,
-          x: orb.x / vw,
-          y: orb.y / vh,
-          color: getOrbColor(),
-          visible: !orb.lagActive || orb.lagTimer < 0.2
-        }] : []
+      return {
+        viewportX: viewportArena.x / vw,
+        viewportY: viewportArena.y / vh,
+        viewportW: viewportArena.w / vw,
+        viewportH: viewportArena.h / vh
       };
-      savedReplay = null;
-      recordMatchFrame();
+    }
 
+    function startMatch(mode) {
+      playClickSound();
+      gameMode = mode;
+      const cfg = { mode };
+      if (mode === 'ai') {
+        cfg.teamCount = clamp(Math.floor(Number(document.getElementById('aiTeamCount').value)) || 2, 2, 100);
+        cfg.teamSize = cfg.teamCount > 8 ? 1 : clamp(Math.floor(Number(document.getElementById('aiTeamSize').value)) || 1, 1, 3);
+        cfg.p1Skill = document.getElementById('aiPlayerSkill').value;
+        cfg.memberAiLevels = memberAiLevels.map(arr => arr.slice());
+      } else {
+        cfg.p1Skill = document.getElementById('p1SkillSelect').value;
+        cfg.p2Skill = document.getElementById('p2SkillSelect').value;
+      }
+      lastMatchConfig = cfg;
+      launchMatchFromConfig(cfg);
+    }
+
+    function playAgain() {
+      if (!lastMatchConfig) return returnToHome();
+      playClickSound();
+      launchMatchFromConfig(lastMatchConfig);
+    }
+
+    function launchMatchFromConfig(cfg) {
       document.getElementById('homeScreen').classList.add('hidden');
       document.getElementById('victoryScreen').classList.add('hidden');
       document.getElementById('replayHud').classList.add('hidden');
       document.getElementById('hud').classList.remove('hidden');
       document.getElementById('bottomHud').classList.remove('hidden');
       document.getElementById('btnInGameMenu').classList.remove('hidden');
-      document.getElementById('p2SkillBadge').classList.toggle('hidden', cfg.mode !== '2p');
+      document.getElementById('p2SkillBadge').classList.toggle('hidden', gameMode !== '2p');
       updateHud();
+      updateMobileControlsVisibility();
       setTimeout(() => { if (typeof canvas.focus === 'function') canvas.focus(); }, 0);
-    }
-
-    function getNormalizedArenaBounds() {
-      const w = Math.max(1, window.innerWidth);
-      const h = Math.max(1, window.innerHeight);
-      return {
-        viewportX: viewportArena.x / w,
-        viewportY: viewportArena.y / h,
-        viewportW: viewportArena.w / w,
-        viewportH: viewportArena.h / h,
-        x: worldBounds.x / w,
-        y: worldBounds.y / h,
-        w: worldBounds.w / w,
-        h: worldBounds.h / h,
-        worldScale
-      };
     }
 
     function recordMatchFrame() {
@@ -1576,12 +1928,9 @@
       const vh = Math.max(1, window.innerHeight);
       const cam = getCameraTransform();
       activeRecording.duration = matchTime;
-
       if (Array.isArray(activeRecording.movementLog)) {
         players.forEach((p, idx) => {
-          if (!activeRecording.movementLog[idx]) {
-            activeRecording.movementLog[idx] = { team: p.team, control: p.control, isMainPlayer: p.isMainPlayer, points: [] };
-          }
+          if (!activeRecording.movementLog[idx]) return;
           activeRecording.movementLog[idx].points.push({ time: matchTime, x: p.x / vw, y: p.y / vh, alive: p.alive });
         });
       }
@@ -1669,11 +2018,12 @@
       document.getElementById('victoryScreen').classList.add('hidden');
       document.getElementById('homeScreen').classList.add('hidden');
       document.getElementById('hud').classList.remove('hidden');
-      document.getElementById('bottomHud').classList.add('hidden');
+      document.getElementById('bottomHud').classList.remove('hidden');
       document.getElementById('btnInGameMenu').classList.remove('hidden');
-      document.getElementById('replayHud').classList.remove('hidden');
-      syncReplayControlsUI();
-      updateReplayHud(getReplayFrameAtTime(replayState.time));
+      document.getElementById('p2SkillBadge').classList.toggle('hidden', cfg.mode !== '2p');
+      updateHud();
+      updateMobileControlsVisibility();
+      setTimeout(() => { if (typeof canvas.focus === 'function') canvas.focus(); }, 0);
     }
 
     function exitReplayMode() {
@@ -1928,6 +2278,11 @@
         document.getElementById('p1AtkCd').textContent = p1.attackCooldown > 0
           ? `${formatKeyCode(keybinds.p1.attack)} · ${p1.attackCooldown.toFixed(1)}s`
           : `${formatKeyCode(keybinds.p1.attack)} · ${t('ready')}`;
+
+        const mobSkillCd = document.getElementById('mobileSkillCdText');
+        const mobAtkCd = document.getElementById('mobileAttackCdText');
+        if (mobSkillCd) mobSkillCd.textContent = p1.skillCooldown > 0 ? `${p1.skillCooldown.toFixed(1)}s` : t('ready');
+        if (mobAtkCd) mobAtkCd.textContent = p1.attackCooldown > 0 ? `${p1.attackCooldown.toFixed(1)}s` : t('ready');
       }
 
       const p2 = players.find(p => p.control === 'human2');
@@ -2042,6 +2397,10 @@
           const mv = getHumanMoveVector(keybinds.p1);
           moveX = mv.x;
           moveY = mv.y;
+          if (deviceMode === 'mobile' && Math.hypot(mobileJoyVec.x, mobileJoyVec.y) > 0.08) {
+            moveX = mobileJoyVec.x;
+            moveY = mobileJoyVec.y;
+          }
         } else if (p.control === 'human2') {
           const mv = getHumanMoveVector(keybinds.p2);
           moveX = mv.x;
@@ -2170,16 +2529,14 @@
               orb.zigzagPhase += dt * 16;
               const perpX = -dirY;
               const perpY = dirX;
-              const weave = Math.sin(orb.zigzagPhase) * 1.15;
-              dirX += perpX * weave;
-              dirY += perpY * weave;
-              const wLen = Math.hypot(dirX, dirY) || 1;
-              dirX /= wLen;
-              dirY /= wLen;
+              const weave = Math.sin(orb.zigzagPhase) * 1.15 * 5;
+              // Move forward at full orb.speed toward target, adding perpendicular weave without slowing forward speed
+              orb.vx = dirX * orb.speed + perpX * (orb.speed * weave * 0.28);
+              orb.vy = dirY * orb.speed + perpY * (orb.speed * weave * 0.28);
+            } else {
+              orb.vx = dirX * orb.speed;
+              orb.vy = dirY * orb.speed;
             }
-
-            orb.vx = dirX * orb.speed;
-            orb.vy = dirY * orb.speed;
             orb.x += orb.vx * dt;
             orb.y += orb.vy * dt;
 
