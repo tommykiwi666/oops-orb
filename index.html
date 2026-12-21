@@ -1341,6 +1341,7 @@
 
     let activeRecording = null;
     let savedReplay = null;
+    let replayKillTimes = [];
     let replayState = {
       time: 0,
       paused: false,
@@ -2130,6 +2131,21 @@
       }
     }
 
+    function computeReplayKillTimes(replayObj) {
+      const kills = [];
+      if (!replayObj || !Array.isArray(replayObj.frames) || replayObj.frames.length < 2) return kills;
+      let prevAlive = replayObj.frames[0].players ? replayObj.frames[0].players.filter(p => p.alive).length : 0;
+      for (let i = 1; i < replayObj.frames.length; i++) {
+        const f = replayObj.frames[i];
+        const curAlive = f.players ? f.players.filter(p => p.alive).length : prevAlive;
+        if (curAlive < prevAlive) {
+          kills.push(f.time);
+        }
+        prevAlive = curAlive;
+      }
+      return kills;
+    }
+
     function copyReplayCode() {
       if (!savedReplay || !savedReplay.frames || savedReplay.frames.length === 0) return;
       playClickSound();
@@ -2178,6 +2194,7 @@
       playClickSound();
       gameState = 'replay';
       gameMode = savedReplay.mode || gameMode;
+      replayKillTimes = computeReplayKillTimes(savedReplay);
       replayState.time = 0;
       replayState.paused = false;
       replayState.speed = 1.0;
@@ -2499,8 +2516,12 @@
 
       if (gameState === 'replay') {
         if (savedReplay && !replayState.paused) {
+          const isNearKill = replayKillTimes.some(kt => {
+            const diff = kt - replayState.time;
+            return diff > 0 && diff <= 0.7;
+          });
           const remaining = savedReplay.duration - replayState.time;
-          const slowMo = remaining <= 0.7 && remaining > 0 ? 0.1 : 1.0;
+          const slowMo = (isNearKill || (remaining <= 0.7 && remaining > 0)) ? 0.1 : 1.0;
           replayState.time += dt * replayState.speed * slowMo;
           if (replayState.time >= savedReplay.duration) {
             replayState.time = savedReplay.duration;
