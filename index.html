@@ -2074,12 +2074,12 @@
       document.getElementById('victoryScreen').classList.add('hidden');
       document.getElementById('homeScreen').classList.add('hidden');
       document.getElementById('hud').classList.remove('hidden');
-      document.getElementById('bottomHud').classList.remove('hidden');
+      document.getElementById('bottomHud').classList.add('hidden');
       document.getElementById('btnInGameMenu').classList.remove('hidden');
-      document.getElementById('p2SkillBadge').classList.toggle('hidden', cfg.mode !== '2p');
-      updateHud();
+      document.getElementById('replayHud').classList.remove('hidden');
+      syncReplayControlsUI();
+      updateReplayHud(getReplayFrameAtTime(0));
       updateMobileControlsVisibility();
-      setTimeout(() => { if (typeof canvas.focus === 'function') canvas.focus(); }, 0);
     }
 
     function exitReplayMode() {
