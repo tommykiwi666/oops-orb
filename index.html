@@ -207,13 +207,25 @@
       </div>
 
       <!-- Main Mode Buttons -->
-      <div id="mainModeButtons" class="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full max-w-md justify-center">
-        <button onclick="openAiSetup()" class="arcade-btn flex-1 py-4 px-6 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white font-extrabold text-lg shadow-[0_10px_30px_rgba(14,165,233,0.4)] cursor-pointer border border-sky-300/40" data-i18n="playWithAI">
-          Play with AI
-        </button>
-        <button onclick="open2pSetup()" class="arcade-btn flex-1 py-4 px-6 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white font-extrabold text-lg shadow-[0_10px_30px_rgba(244,63,94,0.38)] cursor-pointer border border-rose-300/40" data-i18n="twoPlayer">
-          2 Player
-        </button>
+      <div id="mainModeButtons" class="flex flex-col gap-3 w-full max-w-md justify-center">
+        <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 w-full">
+          <button onclick="openAiSetup()" class="arcade-btn flex-1 py-4 px-6 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-600 text-white font-extrabold text-lg shadow-[0_10px_30px_rgba(14,165,233,0.4)] cursor-pointer border border-sky-300/40" data-i18n="playWithAI">
+            Play with AI
+          </button>
+          <button onclick="open2pSetup()" class="arcade-btn flex-1 py-4 px-6 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 text-white font-extrabold text-lg shadow-[0_10px_30px_rgba(244,63,94,0.38)] cursor-pointer border border-rose-300/40" data-i18n="twoPlayer">
+            2 Player
+          </button>
+        </div>
+
+        <!-- Replay Code Input Bar -->
+        <div class="glass-panel rounded-2xl px-3.5 py-2.5 flex flex-col gap-1.5 border border-sky-400/25">
+          <div class="flex items-center gap-2">
+            <label for="replayCodeInput" class="text-xs font-extrabold text-sky-300 whitespace-nowrap" data-i18n="watchReplayLabel">觀看回放:</label>
+            <input id="replayCodeInput" type="text" placeholder="貼上回放代碼..." onkeydown="if(event.key==='Enter') loadReplayFromCode()" oninput="clearReplayCodeError()" class="flex-1 min-w-0 rounded-xl bg-slate-900/90 border border-slate-700 px-3 py-1.5 text-xs font-mono text-white outline-none focus:border-sky-400" />
+            <button onclick="loadReplayFromCode()" class="arcade-btn px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs cursor-pointer shrink-0" data-i18n="play">Play</button>
+          </div>
+          <div id="replayCodeError" class="hidden text-xs font-extrabold text-rose-400 text-center tracking-wide">Error!!!</div>
+        </div>
       </div>
 
       <!-- Play with AI Setup Panel -->
@@ -340,6 +352,7 @@
           <button data-speed="2" onclick="setReplaySpeed(2)" class="replay-spd-btn px-2 py-0.5 rounded text-[11px] font-mono font-bold text-slate-300 hover:text-white cursor-pointer">2x</button>
         </div>
         <button onclick="exitReplayMode()" class="arcade-btn px-3 py-1 rounded-lg bg-rose-500/90 hover:bg-rose-500 text-white font-extrabold cursor-pointer" data-i18n="exitReplay">Exit Replay</button>
+        <button id="btnCopyReplayCode" onclick="copyReplayCode()" class="arcade-btn px-3 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold cursor-pointer" data-i18n="copyReplayCode">複製回放碼</button>
       </div>
     </div>
     <input id="replayScrubber" type="range" min="0" max="1000" value="0" step="1" oninput="scrubReplay(this.value)" class="w-full cursor-pointer" />
@@ -569,6 +582,9 @@
         play: "Play",
         restart: "Restart",
         exitReplay: "Exit Replay",
+        copyReplayCode: "Copy Code",
+        copiedCode: "Copied!",
+        watchReplayLabel: "Watch Replay:",
         deviceMode: "Control Mode",
         computer: "Computer",
         mobile: "Mobile",
@@ -644,6 +660,9 @@
         play: "播放",
         restart: "重播",
         exitReplay: "離開回放",
+        copyReplayCode: "複製回放碼",
+        copiedCode: "已複製!",
+        watchReplayLabel: "觀看回放:",
         deviceMode: "操作模式",
         computer: "電腦",
         mobile: "手機",
@@ -2060,6 +2079,98 @@
       recordMatchFrame();
       savedReplay = JSON.parse(JSON.stringify(activeRecording));
       activeRecording = null;
+    }
+
+    function encodeReplayCode(replayObj) {
+      const jsonStr = JSON.stringify(replayObj);
+      const bytes = new TextEncoder().encode(jsonStr);
+      let binary = '';
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return 'OORB1:' + btoa(binary);
+    }
+
+    function decodeReplayCode(codeStr) {
+      const trimmed = (codeStr || '').trim();
+      if (!trimmed.startsWith('OORB1:')) throw new Error('Invalid prefix');
+      const b64 = trimmed.slice(6);
+      const binary = atob(b64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      const jsonStr = new TextDecoder().decode(bytes);
+      const parsed = JSON.parse(jsonStr);
+      if (!parsed || !Array.isArray(parsed.frames) || parsed.frames.length === 0) {
+        throw new Error('Invalid replay frames');
+      }
+      return parsed;
+    }
+
+    function clearReplayCodeError() {
+      const errEl = document.getElementById('replayCodeError');
+      if (errEl) errEl.classList.add('hidden');
+    }
+
+    function loadReplayFromCode() {
+      const inputEl = document.getElementById('replayCodeInput');
+      const errEl = document.getElementById('replayCodeError');
+      if (!inputEl) return;
+      try {
+        const decoded = decodeReplayCode(inputEl.value);
+        if (errEl) errEl.classList.add('hidden');
+        savedReplay = decoded;
+        openReplayMode();
+      } catch (e) {
+        if (errEl) {
+          errEl.textContent = 'Error!!!';
+          errEl.classList.remove('hidden');
+        }
+      }
+    }
+
+    function copyReplayCode() {
+      if (!savedReplay || !savedReplay.frames || savedReplay.frames.length === 0) return;
+      playClickSound();
+      const btn = document.getElementById('btnCopyReplayCode');
+      const showCopied = (ok) => {
+        if (!btn) return;
+        btn.textContent = ok ? t('copiedCode') : 'Error!!!';
+        setTimeout(() => { btn.textContent = t('copyReplayCode'); }, 1800);
+      };
+
+      const fallbackCopy = (text) => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.top = '-9999px';
+          ta.style.left = '-9999px';
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          const ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          showCopied(ok);
+        } catch (err) {
+          showCopied(false);
+        }
+      };
+
+      try {
+        const code = encodeReplayCode(savedReplay);
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(code)
+            .then(() => showCopied(true))
+            .catch(() => fallbackCopy(code));
+        } else {
+          fallbackCopy(code);
+        }
+      } catch (e) {
+        showCopied(false);
+      }
     }
 
     function openReplayMode() {
