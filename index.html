@@ -1910,6 +1910,62 @@
     }
 
     function launchMatchFromConfig(cfg) {
+      computeWorldMetrics();
+      players = [];
+      fakeOrb = null;
+      fakeEffects = [];
+      particles = [];
+      afterimages = [];
+      totalHits = 0;
+      maxSpeedMult = 1;
+      matchTime = 0;
+      hitstopTimer = 0;
+      shakePower = 0;
+      cameraZoom = 1.0;
+      const arenaCx = worldBounds.x + worldBounds.w / 2;
+      const arenaCy = worldBounds.y + worldBounds.h / 2;
+      cameraTargetWorld = { x: arenaCx, y: arenaCy };
+      cameraAnchorWorld = { x: arenaCx, y: arenaCy };
+
+      const rx = Math.max(90, worldBounds.w * 0.36);
+      const ry = Math.max(70, worldBounds.h * 0.34);
+
+      if (cfg.mode === 'ai') {
+        const teamCount = cfg.teamCount || 2;
+        const teamSize = cfg.teamSize || 1;
+        for (let ti = 0; ti < teamCount; ti++) {
+          const teamInfo = TEAM_COLORS[ti % TEAM_COLORS.length];
+          const baseAngle = Math.PI + (ti / teamCount) * Math.PI * 2;
+          for (let mi = 0; mi < teamSize; mi++) {
+            const offsetAngle = (mi - (teamSize - 1) / 2) * 0.14;
+            const ang = baseAngle + offsetAngle;
+            const px = clamp(arenaCx + Math.cos(ang) * rx, worldBounds.x + PLAYER_RADIUS + 10, worldBounds.x + worldBounds.w - PLAYER_RADIUS - 10);
+            const py = clamp(arenaCy + Math.sin(ang) * ry, worldBounds.y + PLAYER_RADIUS + 10, worldBounds.y + worldBounds.h - PLAYER_RADIUS - 10);
+            const isHuman = ti === 0 && mi === 0;
+            const skill = isHuman ? resolveSkill(cfg.p1Skill) : SKILLS[Math.floor(Math.random() * SKILLS.length)];
+            const aiLv = isHuman ? 0 : ((cfg.memberAiLevels && cfg.memberAiLevels[ti] && cfg.memberAiLevels[ti][mi - (ti === 0 ? 1 : 0)]) ?? 50);
+            players.push(createPlayer(teamInfo.id, isHuman ? 'human1' : 'ai', px, py, skill, aiLv, isHuman));
+          }
+        }
+      } else {
+        const p1Skill = resolveSkill(cfg.p1Skill);
+        const p2Skill = resolveSkill(cfg.p2Skill);
+        players.push(createPlayer('blue', 'human1', arenaCx - rx, arenaCy, p1Skill, 0, true));
+        players.push(createPlayer('red', 'human2', arenaCx + rx, arenaCy, p2Skill, 0, false));
+      }
+
+      spawnOrb(1.0);
+      gameState = 'countdown';
+      countdownTimer = 2.2;
+
+      activeRecording = {
+        mode: cfg.mode,
+        duration: 0,
+        frames: [],
+        movementLog: players.map(p => ({ team: p.team, points: [] })),
+        orbPath: []
+      };
+
       document.getElementById('homeScreen').classList.add('hidden');
       document.getElementById('victoryScreen').classList.add('hidden');
       document.getElementById('replayHud').classList.add('hidden');
