@@ -2085,7 +2085,18 @@
     function compactReplayForExport(replayObj) {
       const r3 = n => (typeof n === 'number' ? Math.round(n * 1000) / 1000 : n);
       const r2 = n => (typeof n === 'number' ? Math.round(n * 100) / 100 : n);
-      const frames = (replayObj.frames || []).map(f => ({
+      const killTimes = computeReplayKillTimes(replayObj);
+      const srcFrames = replayObj.frames || [];
+      const sampledFrames = srcFrames.filter((f, i) => {
+        if (i === 0 || i === srcFrames.length - 1) return true;
+        const nearKill = killTimes.some(kt => {
+          const diff = kt - f.time;
+          return diff >= 0 && diff <= 0.7;
+        });
+        if (nearKill) return true;
+        return i % 3 === 0;
+      });
+      const frames = sampledFrames.map(f => ({
         time: r3(f.time),
         arenaNorm: f.arenaNorm ? {
           viewportX: r3(f.arenaNorm.viewportX),
