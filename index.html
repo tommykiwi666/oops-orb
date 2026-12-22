@@ -1322,13 +1322,13 @@
     const BASE_RADIUS = 22;
     const PLAYER_RADIUS = BASE_RADIUS * 0.7;
     const ATTACK_INNER_RADIUS = BASE_RADIUS;
-    const ATTACK_OUTER_RADIUS = BASE_RADIUS * 2;
-    const MAX_SPEED = 472.5;
+    const ATTACK_OUTER_RADIUS = BASE_RADIUS * 2 * 1.25;
+    const MAX_SPEED = 472.5 * 0.5;
     const ACCEL_TIME = 0.7;
     const ACCEL_RATE = MAX_SPEED / ACCEL_TIME;
     const ATTACK_DURATION = 0.18;
     const ATTACK_COOLDOWN = 1.5;
-    const ORB_BASE_SPEED = 240;
+    const ORB_BASE_SPEED = MAX_SPEED;
     const ORB_RADIUS = 13;
 
     let gameState = 'menu';
@@ -2793,6 +2793,7 @@
                 shakePower = Math.min(10, 3 + orb.mult * 0.8);
                 hitstopTimer = 0.035;
                 p.attackHitboxTimer = 0;
+                p.attackCooldown = 0; // Hit orb: no cooldown!
                 break;
               }
             }
@@ -2944,7 +2945,7 @@
           ctx.beginPath();
           ctx.arc(p.x, p.y, (ATTACK_INNER_RADIUS + ATTACK_OUTER_RADIUS) / 2, aimAngle - halfArc, aimAngle + halfArc);
           ctx.strokeStyle = `rgba(${tInfo.rgba}, ${0.55 * alpha + 0.2})`;
-          ctx.lineWidth = BASE_RADIUS;
+          ctx.lineWidth = ATTACK_OUTER_RADIUS - ATTACK_INNER_RADIUS;
           ctx.stroke();
           ctx.restore();
         }
@@ -3270,7 +3271,7 @@
           ctx.beginPath();
           ctx.arc(px, py, (ATTACK_INNER_RADIUS + ATTACK_OUTER_RADIUS) / 2, aimAngle - halfArc, aimAngle + halfArc);
           ctx.strokeStyle = `rgba(${tInfo.rgba}, ${0.55 * alpha + 0.2})`;
-          ctx.lineWidth = BASE_RADIUS;
+          ctx.lineWidth = ATTACK_OUTER_RADIUS - ATTACK_INNER_RADIUS;
           ctx.stroke();
           ctx.restore();
         }
