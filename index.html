@@ -2082,19 +2082,103 @@
       activeRecording = null;
     }
 
+    function compactReplayForExport(replayObj) {
+      const r3 = n => (typeof n === 'number' ? Math.round(n * 1000) / 1000 : n);
+      const r2 = n => (typeof n === 'number' ? Math.round(n * 100) / 100 : n);
+      const frames = (replayObj.frames || []).filter((_, i, arr) => i % 2 === 0 || i === arr.length - 1).map(f => ({
+        time: r3(f.time),
+        arenaNorm: f.arenaNorm ? {
+          viewportX: r3(f.arenaNorm.viewportX),
+          viewportY: r3(f.arenaNorm.viewportY),
+          viewportW: r3(f.arenaNorm.viewportW),
+          viewportH: r3(f.arenaNorm.viewportH)
+        } : undefined,
+        shake: r2(f.shake),
+        totalHits: f.totalHits,
+        players: (f.players || []).map(p => ({
+          team: p.team,
+          control: p.control,
+          isMainPlayer: p.isMainPlayer,
+          isHuman: p.isHuman,
+          x: r3(p.x),
+          y: r3(p.y),
+          facingX: r2(p.facingX),
+          facingY: r2(p.facingY),
+          radius: p.radius,
+          alive: p.alive,
+          hasAttacked: p.hasAttacked,
+          attackVisualTimer: r2(p.attackVisualTimer),
+          attackCooldown: r2(p.attackCooldown),
+          skill: p.skill,
+          skillCooldown: r2(p.skillCooldown),
+          maxSkillCooldown: p.maxSkillCooldown,
+          magnetArmed: p.magnetArmed,
+          lagArmed: p.lagArmed,
+          cloneArmed: p.cloneArmed,
+          zigzagArmed: p.zigzagArmed
+        })),
+        orb: f.orb ? {
+          x: r3(f.orb.x),
+          y: r3(f.orb.y),
+          mult: r2(f.orb.mult),
+          radius: f.orb.radius,
+          targetId: f.orb.targetId,
+          color: f.orb.color,
+          visible: f.orb.visible,
+          lagActive: f.orb.lagActive,
+          zigzagActive: f.orb.zigzagActive,
+          magnetActive: f.orb.magnetActive,
+          respawnPause: r2(f.orb.respawnPause)
+        } : null,
+        fakeOrb: f.fakeOrb ? { x: r3(f.fakeOrb.x), y: r3(f.fakeOrb.y), radius: f.fakeOrb.radius, ownerTeam: f.fakeOrb.ownerTeam } : null,
+        fakeEffects: (f.fakeEffects || []).map(fx => ({ x: r3(fx.x), y: r3(fx.y), radius: r2(fx.radius), alpha: r2(fx.alpha) })),
+        afterimages: (f.afterimages || []).map(a => ({ x: r3(a.x), y: r3(a.y), radius: a.radius, color: a.color, alpha: r2(a.alpha) })),
+        particles: (f.particles || []).map(pt => ({ x: r3(pt.x), y: r3(pt.y), size: r2(pt.size), color: pt.color, life: r2(pt.life), maxLife: r2(pt.maxLife) }))
+      }));
+      return {
+        mode: replayObj.mode,
+        duration: r3(replayObj.duration),
+        frames
+      };
+    }
+
     function encodeReplayCode(replayObj) {
-      const jsonStr = JSON.stringify(replayObj);
+      const compact = compactReplayForExport(replayObj);
+      const jsonStr = JSON.stringify(compact);
       const bytes = new TextEncoder().encode(jsonStr);
       let binary = '';
       for (let i = 0; i < bytes.length; i++) {
         binary += String.fromCharCode(bytes[i]);
       }
-      return 'OORB1:' + btoa(binary);
+      return 'OORB2:' + btoa(binary);
+    }
+
+    function rebuildReplayPaths(parsed) {
+      if (!parsed || !Array.isArray(parsed.frames)) return parsed;
+      if (!Array.isArray(parsed.movementLog) && parsed.frames.length > 0 && Array.isArray(parsed.frames[0].players)) {
+        parsed.movementLog = parsed.frames[0].players.map(p => ({ team: p.team, points: [] }));
+        parsed.frames.forEach(f => {
+          (f.players || []).forEach((p, idx) => {
+            if (parsed.movementLog[idx]) {
+              parsed.movementLog[idx].points.push({ time: f.time, x: p.x, y: p.y, alive: p.alive });
+            }
+          });
+        });
+      }
+      if (!Array.isArray(parsed.orbPath)) {
+        parsed.orbPath = [];
+        parsed.frames.forEach(f => {
+          if (f.orb) {
+            parsed.orbPath.push({ time: f.time, x: f.orb.x, y: f.orb.y, color: f.orb.color, visible: f.orb.visible });
+          }
+        });
+      }
+      return parsed;
     }
 
     function decodeReplayCode(codeStr) {
       const trimmed = (codeStr || '').trim();
-      if (!trimmed.startsWith('OORB1:')) throw new Error('Invalid prefix');
+      if (!trimmed.startsWith('OORB1:') && !trimmed.startsWith('OORB2:')) throw new Error('Invalid prefix');
       const b64 = trimmed.slice(6);
       const binary = atob(b64);
       const bytes = new Uint8Array(binary.length);
@@ -2106,7 +2190,7 @@
       if (!parsed || !Array.isArray(parsed.frames) || parsed.frames.length === 0) {
         throw new Error('Invalid replay frames');
       }
-      return parsed;
+      return rebuildReplayPaths(parsed);
     }
 
     function clearReplayCodeError() {
