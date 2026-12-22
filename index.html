@@ -2085,7 +2085,7 @@
     function compactReplayForExport(replayObj) {
       const r3 = n => (typeof n === 'number' ? Math.round(n * 1000) / 1000 : n);
       const r2 = n => (typeof n === 'number' ? Math.round(n * 100) / 100 : n);
-      const frames = (replayObj.frames || []).filter((_, i, arr) => i % 2 === 0 || i === arr.length - 1).map(f => ({
+      const frames = (replayObj.frames || []).map(f => ({
         time: r3(f.time),
         arenaNorm: f.arenaNorm ? {
           viewportX: r3(f.arenaNorm.viewportX),
@@ -3345,16 +3345,14 @@
         const tInfo = getTeamInfo(p.team);
         const baseColor = tInfo.hex;
 
-        if (!p.hasAttacked && p.isHuman) {
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(px, py, ATTACK_OUTER_RADIUS, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(${tInfo.rgba}, 0.45)`;
-          ctx.lineWidth = 1.5;
-          ctx.setLineDash([6, 6]);
-          ctx.stroke();
-          ctx.restore();
-        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(px, py, ATTACK_OUTER_RADIUS, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(${tInfo.rgba}, 0.45)`;
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([6, 6]);
+        ctx.stroke();
+        ctx.restore();
 
         if (p.attackVisualTimer > 0) {
           const alpha = p.attackVisualTimer / ATTACK_DURATION;
